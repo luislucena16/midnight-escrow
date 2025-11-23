@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Contract } from "@midnight-escrow/contract/escrow";
-import { witnesses } from "@midnight-escrow/contract";
+import { EscrowAPI, type DeployedEscrowAPI, type EscrowContractProviders } from "@midnight-escrow/sdk";
 import { createProviders } from './provider';
-import { findDeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
 import { connectToWallet } from './connectToWallet';
+import useMidnightWallet from "./hookes/useMidnightWallet";
 import { DAppConnectorWalletAPI, DAppConnectorWalletState, ServiceUriConfig } from '@midnight-ntwrk/dapp-connector-api';
 
 // Get contract address from environment variable
@@ -22,7 +21,7 @@ const MIDNIGHT_CONFIG = {
   proofTimeout: 900000,
 };
 
-
+  
 export default function EscrowDApp() {
   const [connected, setConnected] = useState(false);
   const [wallet, setWallet] = useState<DAppConnectorWalletAPI>();
@@ -36,21 +35,8 @@ export default function EscrowDApp() {
   const [dustAmount, setDustAmount] = useState('');
   const [contributorAddress, setContributorAddress] = useState('');
   const [releaseEscrowId, setReleaseEscrowId] = useState('');
-
-  
-  const createCoin = async (amount: bigint) => {
-    const nonce = new Uint8Array(Buffer.from(suitableCoin.nonce, 'hex'));
-
-      // Convert type (TokenType = 35-byte hex) to color (Bytes<32>)
-      const typeBytes = Buffer.from(suitableCoin.type, 'hex');
-      const color = new Uint8Array(typeBytes.slice(2, 34)); // Skip 2-byte prefix, take 32 bytes
-
-      return {
-        nonce: nonce,
-        color: color,
-        value: amount,
-      };
-  }
+  const walletContext = useMidnightWallet();
+  console.log('Wallet context:', walletContext);
   const connectWallet = async () => {
     setLoading(true);
     setError('');
@@ -73,7 +59,6 @@ export default function EscrowDApp() {
       console.log('✅✅✅ CONNECTION COMPLETE! ✅✅✅');
 
       console.log('Joining escrow contract...');
-      const escrow = new Contract(witnesses);
       const providers = await createProviders(laceAPI, state, serviceUris?.proverServerUri);
       
       console.log('Service URIs:', serviceUris);
@@ -82,14 +67,12 @@ export default function EscrowDApp() {
       const privateStateId = state.address;
       const initialPrivateState = await providers.privateStateProvider.get(privateStateId) || {};
 
-      console.log('Attempting to join contract with address:', CONTRACT_ADDRESS);
-      const joined = await findDeployedContract(providers, {
-        contractAddress: CONTRACT_ADDRESS,
-        contract: escrow,
-        privateStateId: privateStateId,
-        initialPrivateState: initialPrivateState,
-      });
-
+      console.log('Attempting to join contract with address:', );
+      
+      const deployedAPI = await EscrowAPI.joinEscrowContract(
+        state.providers as any,
+        CONTRACT_ADDRESS.trim(),
+      );
       console.log('Joined contract:', joined);
 
       setJoinedContract(joined);

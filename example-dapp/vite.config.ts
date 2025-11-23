@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig } from 'vite';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
+import { cjsInterop } from 'vite-plugin-cjs-interop';
 import wasm from 'vite-plugin-wasm';
 import tsconfigPaths from 'vite-tsconfig-paths';
 
@@ -34,6 +35,13 @@ export default defineConfig({
     react(),
     tsconfigPaths(),
     wasm(),
+    cjsInterop({
+      // List of CJS dependencies that require interop
+      dependencies: [
+        '@midnight-escrow/contract',
+        '@midnight-escrow/contract/managed/escrow/contract/index.cjs',
+      ],
+    }),
     nodePolyfills({
       // Enable all polyfills
       include: ['net', 'fs', 'path', 'crypto', 'stream', 'util', 'buffer', 'process', 'events'],
@@ -60,6 +68,8 @@ export default defineConfig({
       '@midnight-ntwrk/compact-runtime',
       '@midnight-ntwrk/midnight-js-indexer-public-data-provider',
       '@midnight-ntwrk/ledger',
+      '@midnight-escrow/sdk',
+      '@midnight-escrow/contract',
     ],
     esbuildOptions: {
       target: 'es2022',

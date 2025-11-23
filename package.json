@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "deploy": "tsx deploy.ts"
+    "deploy": "tsx deploy.ts",
+    "build": "npm run build:contract && npm run build:compact && npm run build:sdk",
+    "build:contract": "cd contract && npm run build",
+    "build:compact": "cd compact && npm run build",    
+    "build:sdk": "cd sdk && npm run build"
   },
   "exports": {
     ".": {
@@ -13,7 +17,7 @@
   },
   "dependencies": {
     "@meshsdk/midnight-setup": "^1.9.0-beta.86",
-    "@midnight-ntwrk/compact-runtime": "^0.8.1",
+    "@midnight-ntwrk/compact-runtime": "^0.9.0",
     "@midnight-ntwrk/ledger": "^4.0.0",
     "@midnight-ntwrk/midnight-js-contracts": "2.0.2",
     "@midnight-ntwrk/midnight-js-http-client-proof-provider": "2.0.2",

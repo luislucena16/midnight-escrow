@@ -1,5 +1,4 @@
-pragma language_version >= 0.16 && <= 0.17;
-
+pragma language_version >= 0.16 && <= 0.18;
 import CompactStandardLibrary;
 
 enum ESCROW_STATE { active, released, refunded }
@@ -25,45 +24,42 @@ export circuit create(
     // Receive the coin into the contract
     receive(disclose(coin));
 
-    // Store the coin in the treasury
+    // Store the coin in the treasury using writeCoin
     const contractAddress = right<ZswapCoinPublicKey, ContractAddress>(kernel.self());
     treasury.writeCoin(disclose(coin), contractAddress);
 
+    // Increment escrow ID
     last_escrow_id = (last_escrow_id + 1) as Uint<32>;
 
     // Store escrow metadata
-    escrows.insert(
-        disclose(last_escrow_id),
-        Escrow{
-            contributor: disclose(contributor),
-            state: ESCROW_STATE.active,
-            amount: disclose(coin.value),
-        }
-    );
+    const newEscrow = Escrow {
+        contributor: disclose(contributor),
+        state: ESCROW_STATE.active,
+        amount: disclose(coin.value),
+    };
+    escrows.insert(disclose(last_escrow_id), newEscrow);
 
     return last_escrow_id;
 }
 
-export circuit release(
-    id: Uint<32>
-): [] {
+export circuit release(id: Uint<32>): [] {
+    // Lookup escrow
     const e = escrows.lookup(disclose(id));
     assert(e.state == ESCROW_STATE.active, "Escrow not active");
 
-    // Send from treasury to the contributor
+    // Send funds to contributor
     const recipient = left<ZswapCoinPublicKey, ContractAddress>(e.contributor);
-    const sendResult = send(treasury, recipient, disclose(e.amount));
+    const sendResult = send(treasury, recipient, e.amount);
     assert(sendResult.sent.value == e.amount, "Failed to send release payment");
-
-    // Handle change - if there's change, store it back in treasury
+// Handle change using writeCoin
     if (sendResult.change.is_some) {
         const contractAddress = right<ZswapCoinPublicKey, ContractAddress>(kernel.self());
-        treasury.writeCoin(sendResult.change.value, contractAddress);
+        treasury.writeCoin(sendResult.change.value, contractAddress);  // Changed to writeCoin
     } else {
         treasury.resetToDefault();
     }
 
-    // Mark escrow as released
+    // Update escrow state
     const updated = Escrow {
         contributor: e.contributor,
         state: ESCROW_STATE.released,

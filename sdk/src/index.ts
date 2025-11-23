@@ -1,13 +1,3 @@
-export { EscrowClient } from './client';
-export type {
-  MidnightConfig,
-  WalletConfig,
-  MidnightWallet,
-  LaceWalletAPI,
-  CreateEscrowParams,
-  CreateEscrowResult,
-  ReleaseEscrowParams,
-  ReleaseEscrowResult,
-  EscrowState,
-  WalletBalance,
-} from './types';
+export * from "./escrow-api.js";
+export * from "./common-types.js";
+
