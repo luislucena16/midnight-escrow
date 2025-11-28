@@ -1,9 +1,10 @@
-import { combineLatest, concat, from, map, Observable, tap } from "rxjs";
+import { combineLatest, concat, from, map, Observable, tap, firstValueFrom, take } from "rxjs";
 import { ContractAddress } from "@midnight-ntwrk/compact-runtime";
 import {
   deployContract,
   FinalizedCallTxData,
   findDeployedContract,
+  createCircuitCallTxInterface,
 } from "@midnight-ntwrk/midnight-js-contracts";
 import { type Logger } from "pino";
 import { encodeTokenType, nativeToken } from "@midnight-ntwrk/ledger";
@@ -38,15 +39,28 @@ export interface DeployedEscrowAPI {
   getLedgerState: () => Promise<any>;
 }
 
+// Basic console-backed logger so progress is visible even without a pino instance
+const consoleLogger = {
+  trace: console.debug.bind(console),
+  debug: console.debug.bind(console),
+  info: console.info.bind(console),
+  warn: console.warn.bind(console),
+  error: console.error.bind(console),
+  fatal: console.error.bind(console),
+  child: () => consoleLogger,
+} as unknown as Logger;
+
 export class EscrowAPI implements DeployedEscrowAPI {
   deployedContractAddress: string;
   state: Observable<DerivedEscrowContractState>;
+  private logger: Logger;
 
   private constructor(
     private providers: EscrowContractProviders,
     public readonly allReadyDeployedContract: DeployedEscrowOnchainContract,
-    private logger?: Logger
+    logger?: Logger
   ) {
+    this.logger = logger ?? consoleLogger;
     this.deployedContractAddress =
       allReadyDeployedContract.deployTxData.public.contractAddress;
 
@@ -101,7 +115,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
               }
             }),
             tap((ledgerState) =>
-              logger?.trace({
+              this.logger.trace({
                 ledgerStateChanged: {
                   ledgerState,
                 },
@@ -124,7 +138,8 @@ export class EscrowAPI implements DeployedEscrowAPI {
     providers: EscrowContractProviders,
     logger?: Logger
   ): Promise<EscrowAPI> {
-    logger?.info("Deploying escrow contract...");
+    const log = logger ?? consoleLogger;
+    log.info("Deploying escrow contract...");
 
     try {
       const deployedContract = await deployContract<EscrowContract>(
@@ -136,7 +151,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
         }
       );
 
-      logger?.trace("Escrow deployment successful", {
+      log.trace("Escrow deployment successful", {
         contractDeployed: {
           finalizedDeployTxData: deployedContract.deployTxData.public,
         },
@@ -144,7 +159,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
 
       return new EscrowAPI(providers, deployedContract, logger);
     } catch (error) {
-      logger?.error("Error in deployEscrowContract", {
+      log.error("Error in deployEscrowContract", {
         error,
         errorType: typeof error,
         errorMessage: error instanceof Error ? error.message : String(error),
@@ -159,27 +174,48 @@ export class EscrowAPI implements DeployedEscrowAPI {
     contractAddress: string,
     logger?: Logger
   ): Promise<EscrowAPI> {
-    logger?.info({
+    const log = logger ?? consoleLogger;
+    log.info({
       joinContract: {
         contractAddress,
       },
     });
 
-    const existingContract = await findDeployedContract<EscrowContract>(
-      providers,
-      {
-        contract: EscrowContractInstance,
-        contractAddress: contractAddress,
-        privateStateId: EscrowPrivateStateId,
-        initialPrivateState: await EscrowAPI.getPrivateState(providers),
-      }
+    // Fast path: use contract state (no deploy lookup)
+    const maybeState = await providers.publicDataProvider.queryContractState(
+      contractAddress
     );
 
-    logger?.trace("Found Escrow Contract...", {
-      contractJoined: {
-        finalizedDeployTxData: existingContract.deployTxData.public,
-      },
+    const state =
+      maybeState ??
+      (await firstValueFrom(
+        providers.publicDataProvider
+          .contractStateObservable(contractAddress, { type: "latest" })
+          .pipe(take(1))
+      ).catch(() => undefined));
+
+    if (!state) {
+      const message = `No contract state found at address ${contractAddress}`;
+      log.error(message);
+      throw new Error(message);
+    }
+
+    const callTx = createCircuitCallTxInterface(
+      providers,
+      EscrowContractInstance,
+      contractAddress,
+      EscrowPrivateStateId
+    );
+
+    const existingContract = {
+      deployTxData: { public: { contractAddress } },
+      callTx,
+    } as DeployedEscrowOnchainContract;
+
+    log.trace("Joined existing escrow contract via state lookup", {
+      contractAddress,
     });
+
     return new EscrowAPI(providers, existingContract, logger);
   }
 
@@ -197,7 +233,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
     contributor: string,
     amount: number
   ): Promise<FinalizedCallTxData<EscrowContract, "create">> {
-    this.logger?.info(`Creating escrow for contributor ${contributor} with amount ${amount}...`);
+    this.logger.info(`Creating escrow for contributor ${contributor} with amount ${amount}...`);
 
     // Convert contributor hex string to ZswapCoinPublicKey format { bytes: Uint8Array }
     // ZswapCoinPublicKey requires exactly 32 bytes
@@ -221,7 +257,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
       // Remaining bytes are already zero-initialized
     }
     
-    this.logger?.trace(`Converted contributor to ZswapCoinPublicKey`, {
+    this.logger.trace(`Converted contributor to ZswapCoinPublicKey`, {
       originalHex: contributor,
       hexLength: hex.length,
       bytesLength: bytes.length,
@@ -235,7 +271,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
       this.coin(amount)
     );
 
-    this.logger?.trace({
+    this.logger.trace({
       transactionAdded: {
         circuit: "create",
         txHash: txData.public.txHash,
@@ -251,13 +287,13 @@ export class EscrowAPI implements DeployedEscrowAPI {
   async release(
     id: number
   ): Promise<FinalizedCallTxData<EscrowContract, "release">> {
-    this.logger?.info(`Releasing escrow with id ${id}...`);
+    this.logger.info(`Releasing escrow with id ${id}...`);
 
     const txData = await this.allReadyDeployedContract.callTx.release(
       BigInt(id)
     );
 
-    this.logger?.trace({
+    this.logger.trace({
       transactionAdded: {
         circuit: "release",
         txHash: txData.public.txHash,
@@ -272,14 +308,14 @@ export class EscrowAPI implements DeployedEscrowAPI {
 
   async getContractState(): Promise<any> {
     try {
-      this.logger?.info("Getting escrow contract state...", { address: this.deployedContractAddress });
+      this.logger.info("Getting escrow contract state...", { address: this.deployedContractAddress });
       
       const contractState = await this.providers.publicDataProvider.queryContractState(
         this.deployedContractAddress
       );
       
       if (contractState) {
-        this.logger?.info("Contract state retrieved successfully");
+        this.logger.info("Contract state retrieved successfully");
         return {
           address: this.deployedContractAddress,
           data: contractState.data,
@@ -288,7 +324,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
           blockHash: (contractState as any).blockHash,
         };
       } else {
-        this.logger?.warn("No contract state found");
+        this.logger.warn("No contract state found");
         return {
           address: this.deployedContractAddress,
           data: null,
@@ -296,7 +332,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
         };
       }
     } catch (error) {
-      this.logger?.error("Failed to get contract state", { error: error instanceof Error ? error.message : error });
+      this.logger.error("Failed to get contract state", { error: error instanceof Error ? error.message : error });
       return {
         address: this.deployedContractAddress,
         error: error instanceof Error ? error.message : "Failed to get contract state"
@@ -306,7 +342,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
 
   async getLedgerState(): Promise<any> {
     try {
-      this.logger?.info("Getting escrow ledger state...", { address: this.deployedContractAddress });
+      this.logger.info("Getting escrow ledger state...", { address: this.deployedContractAddress });
       
       const contractState = await this.getContractState();
       
@@ -330,7 +366,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
             };
           });
           
-          this.logger?.info("Ledger state parsed successfully");
+          this.logger.info("Ledger state parsed successfully");
           return {
             address: this.deployedContractAddress,
             ledgerState: {
@@ -347,7 +383,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
             blockHash: contractState.blockHash,
           };
         } catch (parseError) {
-          this.logger?.warn("Failed to parse ledger state", { error: parseError });
+          this.logger.warn("Failed to parse ledger state", { error: parseError });
           return {
             address: this.deployedContractAddress,
             rawData: contractState.data,
@@ -358,7 +394,7 @@ export class EscrowAPI implements DeployedEscrowAPI {
         return contractState;
       }
     } catch (error) {
-      this.logger?.error("Failed to get ledger state", { error: error instanceof Error ? error.message : error });
+      this.logger.error("Failed to get ledger state", { error: error instanceof Error ? error.message : error });
       return {
         address: this.deployedContractAddress,
         error: error instanceof Error ? error.message : "Failed to get ledger state"
@@ -375,4 +411,3 @@ export class EscrowAPI implements DeployedEscrowAPI {
     return existingPrivateState ?? {};
   }
 }
-

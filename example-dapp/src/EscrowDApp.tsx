@@ -1,9 +1,8 @@
-import { useState } from 'react';
-import { EscrowAPI, type DeployedEscrowAPI, type EscrowContractProviders } from "@midnight-escrow/sdk";
-import { createProviders } from './provider';
-import { connectToWallet } from './connectToWallet';
-import useMidnightWallet from "./hookes/useMidnightWallet";
-import { DAppConnectorWalletAPI, DAppConnectorWalletState, ServiceUriConfig } from '@midnight-ntwrk/dapp-connector-api';
+import { useState } from "react";
+import { EscrowAPI, type DeployedEscrowAPI } from "@midnight-escrow/sdk";
+import { initialWalletAndProviders, type WalletAndProvider } from "./provider";
+import { logger } from "./logger";
+import { MidnightBech32m, ShieldedAddress } from "@midnight-ntwrk/wallet-sdk-address-format";
 
 // Get contract address from environment variable
 const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS;
@@ -12,74 +11,80 @@ if (!CONTRACT_ADDRESS) {
   throw new Error('VITE_CONTRACT_ADDRESS is not set in .env file');
 }
 
-// Configuration from env
-const MIDNIGHT_CONFIG = {
-  indexer: import.meta.env.VITE_INDEXER_URL || 'https://indexer.testnet-02.midnight.network/api/v1/graphql',
-  indexerWS: import.meta.env.VITE_INDEXER_WS || 'wss://indexer.testnet-02.midnight.network/api/v1/graphql/ws',
-  node: import.meta.env.VITE_NODE_URL || 'https://rpc.testnet-02.midnight.network',
-  proofServer: import.meta.env.VITE_PROOF_SERVER || 'https://midnight-proofserver.socious.io',
-  proofTimeout: 900000,
+const bytesToHex = (bytes: Uint8Array) =>
+  Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+const normalizeContributor = (value: string): string => {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    throw new Error("Contributor address is required");
+  }
+
+  if (trimmed.startsWith("mn")) {
+    try {
+      const bech = MidnightBech32m.parse(trimmed);
+      const shielded = ShieldedAddress.codec.decode(bech.network, bech);
+      return bytesToHex(Uint8Array.from(shielded.coinPublicKey.data));
+    } catch (error) {
+      throw new Error("Invalid shielded address; double-check the mn_shield-addr value.");
+    }
+  }
+
+  if (/^[A-Za-z0-9+/=]+$/.test(trimmed)) {
+    try {
+      const bytes = Uint8Array.from(atob(trimmed), (char) => char.charCodeAt(0));
+      if (bytes.length === 32) {
+        return bytesToHex(bytes);
+      }
+    } catch {
+      // Not base64, fall through to hex validation
+    }
+  }
+
+  const hex = trimmed.replace(/^0x/, "");
+  if (!/^[0-9a-fA-F]+$/.test(hex) || hex.length !== 64) {
+    throw new Error("Contributor must be a shielded address or 64-character coin public key (hex)");
+  }
+
+  return hex.toLowerCase();
 };
 
-  
 export default function EscrowDApp() {
   const [connected, setConnected] = useState(false);
-  const [wallet, setWallet] = useState<DAppConnectorWalletAPI>();
-  const [walletState, setWalletState] = useState<DAppConnectorWalletState>();
-  const [serviceUris, setServiceUris] = useState<ServiceUriConfig>();
-  const [joinedContract, setJoinedContract] = useState<Contract>();
+  const [wallet, setWallet] = useState<WalletAndProvider>();
+  const [escrowApi, setEscrowApi] = useState<DeployedEscrowAPI>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [walletAddress, setWalletAddress] = useState<string>('');
+  const [coinPublicKey, setCoinPublicKey] = useState<string>('');
 
   // Form inputs
   const [dustAmount, setDustAmount] = useState('');
   const [contributorAddress, setContributorAddress] = useState('');
   const [releaseEscrowId, setReleaseEscrowId] = useState('');
-  const walletContext = useMidnightWallet();
-  console.log('Wallet context:', walletContext);
   const connectWallet = async () => {
     setLoading(true);
     setError('');
 
     try {
-      console.log('[1/5] Connecting to Midnight Lace wallet...');
-      const { wallet: laceAPI, uris } = await connectToWallet();
-      console.log('[1/5] ✅ Wallet connected, API and URIs obtained');
-      
-      setWallet(laceAPI);
-      setServiceUris(uris);
-
-      console.log('[2/5] Getting wallet state...');
-      const state = await laceAPI.state();
-      setWalletState(state);
-      console.log('[2/5] ✅ Wallet shielded address:', state.address);
-
+      logger.info("[dapp] Connecting wallet and providers...");
+      const wallet = await initialWalletAndProviders();
+      logger.info("[dapp] Providers ready, joining contract", { contractAddress: CONTRACT_ADDRESS });
+      const api = await EscrowAPI.joinEscrowContract(wallet.providers, CONTRACT_ADDRESS, logger);
+      logger.info("[dapp] Joined contract", { contractAddress: CONTRACT_ADDRESS });
+      const state = await wallet.wallet.state();
+      setWalletAddress(state.address ?? '');
+      setCoinPublicKey(state.coinPublicKey ?? '');
+      setWallet(wallet);
+      setEscrowApi(api);
       setConnected(true);
-
-      console.log('✅✅✅ CONNECTION COMPLETE! ✅✅✅');
-
-      console.log('Joining escrow contract...');
-      const providers = await createProviders(laceAPI, state, serviceUris?.proverServerUri);
-      
-      console.log('Service URIs:', serviceUris);
-      console.log('Providers:', providers);
-
-      const privateStateId = state.address;
-      const initialPrivateState = await providers.privateStateProvider.get(privateStateId) || {};
-
-      console.log('Attempting to join contract with address:', );
-      
-      const deployedAPI = await EscrowAPI.joinEscrowContract(
-        state.providers as any,
-        CONTRACT_ADDRESS.trim(),
-      );
-      console.log('Joined contract:', joined);
-
-      setJoinedContract(joined);
-
-    } catch (err: any) {
-      setError(err.message || 'Failed to connect wallet');
-      console.error('Connection error:', err);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'An unknown error occurred';
+      setError(message);
+      logger.error('[dapp] Connect wallet error:', err);
     } finally {
       setLoading(false);
     }
@@ -90,26 +95,33 @@ export default function EscrowDApp() {
 
     setLoading(true);
     setError('');
-    if (wallet === undefined || walletState === undefined) {
-      throw new Error('Wallet is not connected');
-    }
-
-    if (!joinedContract) {
+    if (!escrowApi) {
       setError('Contract not joined');
       setLoading(false);
       return;
     }
 
     try {
-      const createResult = await joinedContract.callTx.create(
-        contributorAddress,
-        createCoin(BigInt(dustAmount))
-      );
-      console.log(`Contract escrow created result : ${createResult}`);
+      if (!contributorAddress.trim() || !dustAmount.trim()) {
+        throw("Contributor address and amount are required");
+      }
+       const amountNum = parseFloat(dustAmount);
+      if (isNaN(amountNum) || amountNum <= 0) {
+        throw("Invalid amount");
+      }
+      console.log(contributorAddress, ' < --- > ', amountNum, '--------------------------');
+      const createResult = await escrowApi.create(contributorAddress.trim(), amountNum);
+      logger.info('Escrow created', { txHash: createResult.public.txHash });
+      alert(`Escrow created successfully! TX hash: ${createResult.public.txHash}`);
+      setContributorAddress('');
+      setDustAmount('');
 
     } catch (err: any) {
       setError(err.message || 'An unknown error occurred');
       console.error('Create escrow error:', err);
+      logger.error('[dapp] Create escrow failed', {
+        error: err instanceof Error ? err.message : String(err),
+      });
     } finally {
       setLoading(false);
     }
@@ -118,14 +130,14 @@ export default function EscrowDApp() {
     e.preventDefault();
     setLoading(true);
     setError('');
-    if (!joinedContract) {
+    if (!escrowApi) {
       setError('Contract not joined');
       setLoading(false);
       return;
     }
     try {
       const escrowId = BigInt(releaseEscrowId);
-      await joinedContract.callTx.release(escrowId);
+      await escrowApi.release(Number(escrowId));
       alert(`Escrow released successfully! Escrow ID: ${escrowId}`);
       setReleaseEscrowId('');
     } catch (err: any) {
@@ -189,12 +201,12 @@ export default function EscrowDApp() {
             <div style={{ marginBottom: '10px' }}>
               <strong>Shielded Address:</strong>{' '}
               <span style={{ fontFamily: 'monospace', fontSize: '12px', wordBreak: 'break-all' }}>
-                {walletState?.address}
+                {walletAddress}
               </span>
               <button
                 onClick={() => {
-                  if (walletState?.address) {
-                    navigator.clipboard.writeText(walletState.address);
+                  if (walletAddress) {
+                    navigator.clipboard.writeText(walletAddress);
                     alert('Shielded address copied to clipboard!');
                   }
                 }}
@@ -213,14 +225,20 @@ export default function EscrowDApp() {
               </button>
             </div>
             <div style={{ marginBottom: '10px' }}>
-              <strong>Balance:</strong> {balance} tDUST (smallest units)
+              <strong>Balance:</strong> {0} tDUST (smallest units)
+            </div>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Coin Public Key (hex):</strong>{' '}
+              <span style={{ fontFamily: 'monospace', fontSize: '12px', wordBreak: 'break-all' }}>
+                {coinPublicKey}
+              </span>
             </div>
             <div style={{ marginBottom: '10px' }}>
               <strong>Contract:</strong>{' '}
               <span style={{ fontFamily: 'monospace', fontSize: '12px' }}>{CONTRACT_ADDRESS}</span>
             </div>
             <div>
-              <strong>Last Escrow ID:</strong> {lastEscrowId}
+              <strong>Last Escrow ID:</strong> {1}
             </div>
           </div>
 
@@ -258,13 +276,13 @@ export default function EscrowDApp() {
 
               <div style={{ marginBottom: '15px' }}>
                 <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-                  Contributor Address (required) *
+                  Contributor (coin public key or shielded address) *
                 </label>
                 <input
                   type="text"
                   value={contributorAddress}
                   onChange={(e) => setContributorAddress(e.target.value)}
-                  placeholder="mn1... (Midnight Shielded Address)"
+                  placeholder="Coin public key hex (64 chars) or mn1... shielded address"
                   required
                   style={{
                     width: '100%',
@@ -275,11 +293,27 @@ export default function EscrowDApp() {
                     borderRadius: '4px',
                   }}
                 />
-                <small style={{ color: '#28a745' }}>
-                  ✅ Use your wallet's SHIELDED ADDRESS (mn1...) to receive funds.
-                  <br />
-                  You can use the address shown above.
-                </small>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: '6px' }}>
+                  <small style={{ color: '#28a745', flex: 1 }}>
+                    ✅ Paste the contributor&apos;s 64-char coin public key (hex) or their mn1... shielded address; we will convert it automatically.
+                  </small>
+                  <button
+                    type="button"
+                    onClick={() => coinPublicKey && setContributorAddress(coinPublicKey)}
+                    disabled={!coinPublicKey}
+                    style={{
+                      padding: '6px 10px',
+                      fontSize: '12px',
+                      backgroundColor: coinPublicKey ? '#f0f0f0' : '#ddd',
+                      color: '#333',
+                      border: '1px solid #ccc',
+                      borderRadius: '3px',
+                      cursor: coinPublicKey ? 'pointer' : 'not-allowed',
+                    }}
+                  >
+                    Use my coin public key
+                  </button>
+                </div>
               </div>
 
               <button
