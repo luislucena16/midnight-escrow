@@ -30,11 +30,27 @@ export interface DeployedEscrowAPI {
   readonly state: Observable<DerivedEscrowContractState>;
   create: (
     contributor: string, // ZswapCoinPublicKey as hex string
-    amount: number
+    admin: string, // admin coin public key hex
+    amount: number,
+    sender?: string // optional sender wallet address, falls back to contributor
   ) => Promise<FinalizedCallTxData<any, "create">>;
   release: (
-    id: number
+    id: number,
+    caller: string
   ) => Promise<FinalizedCallTxData<any, "release">>;
+  refund: (
+    id: number,
+    caller: string
+  ) => Promise<FinalizedCallTxData<any, "refund">>;
+  vote: (
+    id: number,
+    voter: string,
+    choice: "release" | "refund"
+  ) => Promise<FinalizedCallTxData<any, "vote">>;
+  dispute: (
+    id: number,
+    admin: string
+  ) => Promise<FinalizedCallTxData<any, "dispute">>;
   getContractState: () => Promise<any>;
   getLedgerState: () => Promise<any>;
 }
@@ -85,10 +101,29 @@ export class EscrowAPI implements DeployedEscrowAPI {
                     if (escrow.state === 0) stateStr = "active";
                     else if (escrow.state === 1) stateStr = "released";
                     else if (escrow.state === 2) stateStr = "refunded";
+
+                    const voteToStr = (v: number): "none" | "release" | "refund" => {
+                      if (v === 1) return "release";
+                      if (v === 2) return "refund";
+                      return "none";
+                    };
                     
                     return {
                       id,
                       contributor: escrow.contributor.bytes,
+                      sender: escrow.sender.bytes,
+                      admin: escrow.admin.bytes,
+                      voter1: escrow.voter1.bytes,
+                      voter2: escrow.voter2.bytes,
+                      voter3: escrow.voter3.bytes,
+                      voter1Set: escrow.voter1_set === 1n,
+                      voter2Set: escrow.voter2_set === 1n,
+                      voter3Set: escrow.voter3_set === 1n,
+                      vote1: voteToStr(escrow.vote1),
+                      vote2: voteToStr(escrow.vote2),
+                      vote3: voteToStr(escrow.vote3),
+                      releaseVotes: escrow.release_votes,
+                      refundVotes: escrow.refund_votes,
                       state: stateStr,
                       amount: escrow.amount,
                     };
@@ -231,43 +266,20 @@ export class EscrowAPI implements DeployedEscrowAPI {
 
   async create(
     contributor: string,
-    amount: number
+    admin: string,
+    amount: number,
+    sender?: string
   ): Promise<FinalizedCallTxData<EscrowContract, "create">> {
     this.logger.info(`Creating escrow for contributor ${contributor} with amount ${amount}...`);
 
-    // Convert contributor hex string to ZswapCoinPublicKey format { bytes: Uint8Array }
-    // ZswapCoinPublicKey requires exactly 32 bytes
-    // Remove '0x' prefix if present and convert hex to bytes
-    const hex = contributor.replace(/^0x/, '');
-    
-    // Convert hex to bytes
-    const tempBytes = new Uint8Array(hex.length / 2);
-    for (let i = 0; i < hex.length; i += 2) {
-      tempBytes[i / 2] = parseInt(hex.substr(i, 2), 16);
-    }
-    
-    // ZswapCoinPublicKey must be exactly 32 bytes
-    // If the input is longer, take the first 32 bytes
-    // If it's shorter, pad with zeros at the end
-    const bytes = new Uint8Array(32);
-    if (tempBytes.length >= 32) {
-      bytes.set(tempBytes.slice(0, 32), 0);
-    } else {
-      bytes.set(tempBytes, 0);
-      // Remaining bytes are already zero-initialized
-    }
-    
-    this.logger.trace(`Converted contributor to ZswapCoinPublicKey`, {
-      originalHex: contributor,
-      hexLength: hex.length,
-      bytesLength: bytes.length,
-      bytes: Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('')
-    });
-    
-    const contributorKey = { bytes }; // Wrap in object with bytes property
+    const contributorKey = this.toZswapCoinPublicKey(contributor);
+    const senderKey = this.toZswapCoinPublicKey(sender ?? contributor);
+    const adminKey = this.toZswapCoinPublicKey(admin);
     
     const txData = await this.allReadyDeployedContract.callTx.create(
       contributorKey,
+      senderKey,
+      adminKey,
       this.coin(amount)
     );
 
@@ -285,17 +297,99 @@ export class EscrowAPI implements DeployedEscrowAPI {
   }
 
   async release(
-    id: number
+    id: number,
+    caller: string
   ): Promise<FinalizedCallTxData<EscrowContract, "release">> {
     this.logger.info(`Releasing escrow with id ${id}...`);
 
+    const callerKey = this.toZswapCoinPublicKey(caller);
     const txData = await this.allReadyDeployedContract.callTx.release(
-      BigInt(id)
+      BigInt(id),
+      callerKey
     );
 
     this.logger.trace({
       transactionAdded: {
         circuit: "release",
+        txHash: txData.public.txHash,
+        blockDetails: {
+          blockHash: txData.public.blockHash,
+          blockHeight: txData.public.blockHeight,
+        },
+      },
+    });
+    return txData;
+  }
+
+  async refund(
+    id: number,
+    caller: string
+  ): Promise<FinalizedCallTxData<EscrowContract, "refund">> {
+    this.logger.info(`Refunding escrow with id ${id}...`);
+
+    const callerKey = this.toZswapCoinPublicKey(caller);
+    const txData = await this.allReadyDeployedContract.callTx.refund(
+      BigInt(id),
+      callerKey
+    );
+
+    this.logger.trace({
+      transactionAdded: {
+        circuit: "refund",
+        txHash: txData.public.txHash,
+        blockDetails: {
+          blockHash: txData.public.blockHash,
+          blockHeight: txData.public.blockHeight,
+        },
+      },
+    });
+    return txData;
+  }
+
+  async vote(
+    id: number,
+    voter: string,
+    choice: "release" | "refund"
+  ): Promise<FinalizedCallTxData<EscrowContract, "vote">> {
+    this.logger.info(`Voting ${choice} on escrow ${id}...`);
+
+    const voterKey = this.toZswapCoinPublicKey(voter);
+    const voteValue = choice === "release" ? 1 : 2;
+
+    const txData = await this.allReadyDeployedContract.callTx.vote(
+      BigInt(id),
+      voterKey,
+      voteValue
+    );
+
+    this.logger.trace({
+      transactionAdded: {
+        circuit: "vote",
+        txHash: txData.public.txHash,
+        blockDetails: {
+          blockHash: txData.public.blockHash,
+          blockHeight: txData.public.blockHeight,
+        },
+      },
+    });
+    return txData;
+  }
+
+  async dispute(
+    id: number,
+    admin: string
+  ): Promise<FinalizedCallTxData<EscrowContract, "dispute">> {
+    this.logger.info(`Disputing escrow ${id}...`);
+
+    const adminKey = this.toZswapCoinPublicKey(admin);
+    const txData = await this.allReadyDeployedContract.callTx.dispute(
+      BigInt(id),
+      adminKey
+    );
+
+    this.logger.trace({
+      transactionAdded: {
+        circuit: "dispute",
         txHash: txData.public.txHash,
         blockDetails: {
           blockHash: txData.public.blockHash,
@@ -357,10 +451,29 @@ export class EscrowAPI implements DeployedEscrowAPI {
             if (escrow.state === 0) stateStr = "active";
             else if (escrow.state === 1) stateStr = "released";
             else if (escrow.state === 2) stateStr = "refunded";
+
+            const voteToStr = (v: number): "none" | "release" | "refund" => {
+              if (v === 1) return "release";
+              if (v === 2) return "refund";
+              return "none";
+            };
             
             return {
               id: id.toString(),
               contributor: Array.from(escrow.contributor.bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
+              sender: Array.from(escrow.sender.bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
+              admin: Array.from(escrow.admin.bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
+              voter1: Array.from(escrow.voter1.bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
+              voter2: Array.from(escrow.voter2.bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
+              voter3: Array.from(escrow.voter3.bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
+              voter1Set: escrow.voter1_set === 1n,
+              voter2Set: escrow.voter2_set === 1n,
+              voter3Set: escrow.voter3_set === 1n,
+              vote1: voteToStr(escrow.vote1),
+              vote2: voteToStr(escrow.vote2),
+              vote3: voteToStr(escrow.vote3),
+              releaseVotes: escrow.release_votes.toString(),
+              refundVotes: escrow.refund_votes.toString(),
               state: stateStr,
               amount: escrow.amount.toString(),
             };
@@ -400,6 +513,30 @@ export class EscrowAPI implements DeployedEscrowAPI {
         error: error instanceof Error ? error.message : "Failed to get ledger state"
       };
     }
+  }
+
+  private toZswapCoinPublicKey(hexKey: string): { bytes: Uint8Array } {
+    const hex = hexKey.replace(/^0x/, "");
+    const tempBytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < hex.length; i += 2) {
+      tempBytes[i / 2] = parseInt(hex.substr(i, 2), 16);
+    }
+
+    const bytes = new Uint8Array(32);
+    if (tempBytes.length >= 32) {
+      bytes.set(tempBytes.slice(0, 32), 0);
+    } else {
+      bytes.set(tempBytes, 0);
+    }
+
+    this.logger.trace("Converted hex key to ZswapCoinPublicKey", {
+      originalHex: hexKey,
+      hexLength: hex.length,
+      bytesLength: bytes.length,
+      bytes: Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join(""),
+    });
+
+    return { bytes };
   }
 
   private static async getPrivateState(

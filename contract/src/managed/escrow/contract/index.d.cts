@@ -6,8 +6,22 @@ export type Witnesses<T> = {
 export type ImpureCircuits<T> = {
   create(context: __compactRuntime.CircuitContext<T>,
          contributor_0: { bytes: Uint8Array },
+         sender_0: { bytes: Uint8Array },
+         admin_0: { bytes: Uint8Array },
          coin_0: { nonce: Uint8Array, color: Uint8Array, value: bigint }): __compactRuntime.CircuitResults<T, bigint>;
-  release(context: __compactRuntime.CircuitContext<T>, id_0: bigint): __compactRuntime.CircuitResults<T, []>;
+  release(context: __compactRuntime.CircuitContext<T>,
+          id_0: bigint,
+          caller_0: { bytes: Uint8Array }): __compactRuntime.CircuitResults<T, []>;
+  refund(context: __compactRuntime.CircuitContext<T>,
+         id_0: bigint,
+         caller_0: { bytes: Uint8Array }): __compactRuntime.CircuitResults<T, []>;
+  vote(context: __compactRuntime.CircuitContext<T>,
+       id_0: bigint,
+       voter_0: { bytes: Uint8Array },
+       vote_choice_0: number): __compactRuntime.CircuitResults<T, []>;
+  dispute(context: __compactRuntime.CircuitContext<T>,
+          id_0: bigint,
+          admin_0: { bytes: Uint8Array }): __compactRuntime.CircuitResults<T, []>;
 }
 
 export type PureCircuits = {
@@ -16,8 +30,22 @@ export type PureCircuits = {
 export type Circuits<T> = {
   create(context: __compactRuntime.CircuitContext<T>,
          contributor_0: { bytes: Uint8Array },
+         sender_0: { bytes: Uint8Array },
+         admin_0: { bytes: Uint8Array },
          coin_0: { nonce: Uint8Array, color: Uint8Array, value: bigint }): __compactRuntime.CircuitResults<T, bigint>;
-  release(context: __compactRuntime.CircuitContext<T>, id_0: bigint): __compactRuntime.CircuitResults<T, []>;
+  release(context: __compactRuntime.CircuitContext<T>,
+          id_0: bigint,
+          caller_0: { bytes: Uint8Array }): __compactRuntime.CircuitResults<T, []>;
+  refund(context: __compactRuntime.CircuitContext<T>,
+         id_0: bigint,
+         caller_0: { bytes: Uint8Array }): __compactRuntime.CircuitResults<T, []>;
+  vote(context: __compactRuntime.CircuitContext<T>,
+       id_0: bigint,
+       voter_0: { bytes: Uint8Array },
+       vote_choice_0: number): __compactRuntime.CircuitResults<T, []>;
+  dispute(context: __compactRuntime.CircuitContext<T>,
+          id_0: bigint,
+          admin_0: { bytes: Uint8Array }): __compactRuntime.CircuitResults<T, []>;
 }
 
 export type Ledger = {
@@ -27,10 +55,39 @@ export type Ledger = {
     size(): bigint;
     member(key_0: bigint): boolean;
     lookup(key_0: bigint): { contributor: { bytes: Uint8Array },
+                             sender: { bytes: Uint8Array },
+                             admin: { bytes: Uint8Array },
+                             voter1: { bytes: Uint8Array },
+                             voter2: { bytes: Uint8Array },
+                             voter3: { bytes: Uint8Array },
+                             voter1_set: bigint,
+                             voter2_set: bigint,
+                             voter3_set: bigint,
+                             vote1: number,
+                             vote2: number,
+                             vote3: number,
+                             release_votes: bigint,
+                             refund_votes: bigint,
                              state: number,
                              amount: bigint
                            };
-    [Symbol.iterator](): Iterator<[bigint, { contributor: { bytes: Uint8Array }, state: number, amount: bigint }]>
+    [Symbol.iterator](): Iterator<[bigint, { contributor: { bytes: Uint8Array },
+  sender: { bytes: Uint8Array },
+  admin: { bytes: Uint8Array },
+  voter1: { bytes: Uint8Array },
+  voter2: { bytes: Uint8Array },
+  voter3: { bytes: Uint8Array },
+  voter1_set: bigint,
+  voter2_set: bigint,
+  voter3_set: bigint,
+  vote1: number,
+  vote2: number,
+  vote3: number,
+  release_votes: bigint,
+  refund_votes: bigint,
+  state: number,
+  amount: bigint
+}]>
   };
   readonly treasury: { nonce: Uint8Array,
                        color: Uint8Array,

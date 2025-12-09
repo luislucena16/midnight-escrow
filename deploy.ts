@@ -33,10 +33,41 @@ const CONFIG = {
 const ESCROW_AMOUNT = 10n;
 const CONTRIBUTOR_ADDRESS = 'mn_shield-addr_test1x08854vlcnjk9wtt95ejz5wk2sd8s6w8lqu0jlsryak9j58qd8qsxqrzffwamyq2z4xuj95snfj06g0p8gpggq0jc0raxq8dpg4f2y9ucqvkdw46';
 
-function parseCoinPublicKey(address: string): Uint8Array {
-  const bech32 = MidnightBech32m.parse(address);
-  const shieldedAddr = ShieldedAddress.codec.decode(bech32.network, bech32);
-  return Uint8Array.from(shieldedAddr.coinPublicKey.data);
+function parseCoinPublicKey(address: string | Uint8Array | { data: Iterable<number> }): Uint8Array {
+  if (address instanceof Uint8Array) {
+    return address;
+  }
+
+  if (typeof address !== 'string') {
+    if (address && 'data' in (address as any)) {
+      return Uint8Array.from((address as any).data as Iterable<number>);
+    }
+    throw new Error('Unsupported coin public key format');
+  }
+
+  const trimmed = address.trim();
+
+  if (trimmed.startsWith('mn')) {
+    const bech32 = MidnightBech32m.parse(trimmed);
+    const shieldedAddr = ShieldedAddress.codec.decode(bech32.network, bech32);
+    return Uint8Array.from(shieldedAddr.coinPublicKey.data);
+  }
+
+  const hex = trimmed.replace(/^0x/, '');
+  if (/^[0-9a-fA-F]{64}$/.test(hex)) {
+    return new Uint8Array(Buffer.from(hex, 'hex'));
+  }
+
+  try {
+    const base64Bytes = Buffer.from(trimmed, 'base64');
+    if (base64Bytes.length === 32) {
+      return new Uint8Array(base64Bytes);
+    }
+  } catch {
+    // ignore and fall through
+  }
+
+  throw new Error(`Invalid coin public key format: ${address}`);
 }
 
 function log(message: string, indent: number = 0) {
@@ -195,6 +226,11 @@ async function main() {
 
       const contributorPubKeyBytes = parseCoinPublicKey(CONTRIBUTOR_ADDRESS);
       const contributorPubKey = { bytes: contributorPubKeyBytes };
+      if (!walletState.coinPublicKey) {
+        throw new Error('Wallet coin public key not available');
+      }
+      const senderPubKeyBytes = parseCoinPublicKey(walletState.coinPublicKey);
+      const senderPubKey = { bytes: senderPubKeyBytes };
 
       log(`💰 Creating escrow for ${ESCROW_AMOUNT} tDUST...`);
       log(`⏳ Getting available coins from wallet...`, 1);
@@ -233,6 +269,7 @@ async function main() {
       const createStart = Date.now();
       const createResult = await joined.callTx.create(
         contributorPubKey,
+        senderPubKey,
         coinInfo
       );
 

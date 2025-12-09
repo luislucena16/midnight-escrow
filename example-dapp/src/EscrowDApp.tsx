@@ -60,11 +60,17 @@ export default function EscrowDApp() {
   const [error, setError] = useState('');
   const [walletAddress, setWalletAddress] = useState<string>('');
   const [coinPublicKey, setCoinPublicKey] = useState<string>('');
+  const [adminAddress, setAdminAddress] = useState<string>('');
 
   // Form inputs
   const [dustAmount, setDustAmount] = useState('');
   const [contributorAddress, setContributorAddress] = useState('');
   const [releaseEscrowId, setReleaseEscrowId] = useState('');
+  const [refundEscrowId, setRefundEscrowId] = useState('');
+  const [voteEscrowId, setVoteEscrowId] = useState('');
+  const [voteChoice, setVoteChoice] = useState<'release' | 'refund'>('release');
+  const [voteAddress, setVoteAddress] = useState<string>('');
+  const [disputeEscrowId, setDisputeEscrowId] = useState('');
   const connectWallet = async () => {
     setLoading(true);
     setError('');
@@ -78,6 +84,8 @@ export default function EscrowDApp() {
       const state = await wallet.wallet.state();
       setWalletAddress(state.address ?? '');
       setCoinPublicKey(state.coinPublicKey ?? '');
+      setAdminAddress(state.coinPublicKey ?? '');
+      setVoteAddress(state.coinPublicKey ?? '');
       setWallet(wallet);
       setEscrowApi(api);
       setConnected(true);
@@ -105,12 +113,22 @@ export default function EscrowDApp() {
       if (!contributorAddress.trim() || !dustAmount.trim()) {
         throw("Contributor address and amount are required");
       }
-       const amountNum = parseFloat(dustAmount);
+      const amountNum = parseFloat(dustAmount);
       if (isNaN(amountNum) || amountNum <= 0) {
         throw("Invalid amount");
       }
-      console.log(contributorAddress, ' < --- > ', amountNum, '--------------------------');
-      const createResult = await escrowApi.create(contributorAddress.trim(), amountNum);
+      const normalizedContributor = normalizeContributor(contributorAddress);
+      const normalizedAdmin = normalizeContributor(adminAddress || coinPublicKey);
+      const senderAddress = coinPublicKey
+        ? normalizeContributor(coinPublicKey)
+        : normalizedContributor;
+
+      const createResult = await escrowApi.create(
+        normalizedContributor,
+        normalizedAdmin,
+        amountNum,
+        senderAddress
+      );
       logger.info('Escrow created', { txHash: createResult.public.txHash });
       alert(`Escrow created successfully! TX hash: ${createResult.public.txHash}`);
       setContributorAddress('');
@@ -137,12 +155,85 @@ export default function EscrowDApp() {
     }
     try {
       const escrowId = BigInt(releaseEscrowId);
-      await escrowApi.release(Number(escrowId));
+      const caller = coinPublicKey ? normalizeContributor(coinPublicKey) : '';
+      if (!caller) {
+        throw new Error('Missing caller key');
+      }
+      await escrowApi.release(Number(escrowId), caller);
       alert(`Escrow released successfully! Escrow ID: ${escrowId}`);
       setReleaseEscrowId('');
     } catch (err: any) {
       setError(err.message || 'Failed to release escrow');
       console.error('Release escrow error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRefundEscrow = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    if (!escrowApi) {
+      setError('Contract not joined');
+      setLoading(false);
+      return;
+    }
+    try {
+      const escrowId = BigInt(refundEscrowId);
+      const admin = normalizeContributor(adminAddress || coinPublicKey);
+      await escrowApi.refund(Number(escrowId), admin);
+      alert(`Escrow refunded successfully! Escrow ID: ${escrowId}`);
+      setRefundEscrowId('');
+    } catch (err: any) {
+      setError(err.message || 'Failed to refund escrow');
+      console.error('Refund escrow error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVoteEscrow = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    if (!escrowApi) {
+      setError('Contract not joined');
+      setLoading(false);
+      return;
+    }
+    try {
+      const escrowId = BigInt(voteEscrowId);
+      const voter = normalizeContributor(voteAddress || coinPublicKey);
+      await escrowApi.vote(Number(escrowId), voter, voteChoice);
+      alert(`Vote submitted for escrow ${escrowId}`);
+      setVoteEscrowId('');
+    } catch (err: any) {
+      setError(err.message || 'Failed to vote');
+      console.error('Vote escrow error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDisputeEscrow = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    if (!escrowApi) {
+      setError('Contract not joined');
+      setLoading(false);
+      return;
+    }
+    try {
+      const escrowId = BigInt(disputeEscrowId);
+      const admin = normalizeContributor(adminAddress || coinPublicKey);
+      await escrowApi.dispute(Number(escrowId), admin);
+      alert(`Dispute executed for escrow ${escrowId}`);
+      setDisputeEscrowId('');
+    } catch (err: any) {
+      setError(err.message || 'Failed to dispute escrow');
+      console.error('Dispute escrow error:', err);
     } finally {
       setLoading(false);
     }
@@ -316,6 +407,48 @@ export default function EscrowDApp() {
                 </div>
               </div>
 
+              <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+                  Admin (coin public key or shielded address) *
+                </label>
+                <input
+                  type="text"
+                  value={adminAddress}
+                  onChange={(e) => setAdminAddress(e.target.value)}
+                  placeholder="Admin coin public key hex (64 chars) or mn1... shielded address"
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    fontSize: '14px',
+                    fontFamily: 'monospace',
+                    border: '1px solid #ccc',
+                    borderRadius: '4px',
+                  }}
+                />
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: '6px' }}>
+                  <small style={{ color: '#28a745', flex: 1 }}>
+                    ✅ Admin will be able to refund or dispute. Use a different address than contributor and sender.
+                  </small>
+                  <button
+                    type="button"
+                    onClick={() => coinPublicKey && setAdminAddress(coinPublicKey)}
+                    disabled={!coinPublicKey}
+                    style={{
+                      padding: '6px 10px',
+                      fontSize: '12px',
+                      backgroundColor: coinPublicKey ? '#f0f0f0' : '#ddd',
+                      color: '#333',
+                      border: '1px solid #ccc',
+                      borderRadius: '3px',
+                      cursor: coinPublicKey ? 'pointer' : 'not-allowed',
+                    }}
+                  >
+                    Use my coin public key
+                  </button>
+                </div>
+              </div>
+
               <button
                 type="submit"
                 disabled={loading}
@@ -382,6 +515,189 @@ export default function EscrowDApp() {
                 }}
               >
                 {loading ? 'Releasing... (this may take 3-5 minutes for proof generation)' : 'Release Escrow'}
+              </button>
+            </form>
+          </div>
+
+          {/* Refund Escrow Form */}
+          <div
+            style={{
+              border: '1px solid #ddd',
+              padding: '20px',
+              borderRadius: '8px',
+              marginBottom: '30px',
+            }}
+          >
+            <h2>Refund Escrow</h2>
+            <form onSubmit={handleRefundEscrow}>
+              <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+                  Escrow ID (required) *
+                </label>
+                <input
+                  type="number"
+                  value={refundEscrowId}
+                  onChange={(e) => setRefundEscrowId(e.target.value)}
+                  placeholder="e.g., 0"
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    fontSize: '14px',
+                    border: '1px solid #ccc',
+                    borderRadius: '4px',
+                  }}
+                />
+                <small>Enter the escrow ID to refund (0-based index)</small>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                style={{
+                  padding: '10px 20px',
+                  fontSize: '16px',
+                  backgroundColor: '#ff9800',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  width: '100%',
+                }}
+              >
+                {loading ? 'Refunding... (this may take 3-5 minutes for proof generation)' : 'Refund Escrow'}
+              </button>
+            </form>
+          </div>
+
+          {/* Vote Escrow Form */}
+          <div
+            style={{
+              border: '1px solid #ddd',
+              padding: '20px',
+              borderRadius: '8px',
+              marginBottom: '30px',
+            }}
+          >
+            <h2>Vote (release/refund)</h2>
+            <form onSubmit={handleVoteEscrow}>
+              <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+                  Escrow ID (required) *
+                </label>
+                <input
+                  type="number"
+                  value={voteEscrowId}
+                  onChange={(e) => setVoteEscrowId(e.target.value)}
+                  placeholder="e.g., 0"
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    fontSize: '14px',
+                    border: '1px solid #ccc',
+                    borderRadius: '4px',
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+                  Voter (coin public key or shielded address) *
+                </label>
+                <input
+                  type="text"
+                  value={voteAddress}
+                  onChange={(e) => setVoteAddress(e.target.value)}
+                  placeholder="Voter coin public key hex (64 chars) or mn1... shielded address"
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    fontSize: '14px',
+                    fontFamily: 'monospace',
+                    border: '1px solid #ccc',
+                    borderRadius: '4px',
+                  }}
+                />
+              </div>
+              <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+                  Choice
+                </label>
+                <select
+                  value={voteChoice}
+                  onChange={(e) => setVoteChoice(e.target.value as 'release' | 'refund')}
+                  style={{ padding: '8px', fontSize: '14px' }}
+                >
+                  <option value="release">Release</option>
+                  <option value="refund">Refund</option>
+                </select>
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                style={{
+                  padding: '10px 20px',
+                  fontSize: '16px',
+                  backgroundColor: '#6c63ff',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  width: '100%',
+                }}
+              >
+                {loading ? 'Voting...' : 'Submit Vote'}
+              </button>
+            </form>
+          </div>
+
+          {/* Dispute Escrow Form */}
+          <div
+            style={{
+              border: '1px solid #ddd',
+              padding: '20px',
+              borderRadius: '8px',
+              marginBottom: '30px',
+            }}
+          >
+            <h2>Dispute (admin)</h2>
+            <form onSubmit={handleDisputeEscrow}>
+              <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+                  Escrow ID (required) *
+                </label>
+                <input
+                  type="number"
+                  value={disputeEscrowId}
+                  onChange={(e) => setDisputeEscrowId(e.target.value)}
+                  placeholder="e.g., 0"
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    fontSize: '14px',
+                    border: '1px solid #ccc',
+                    borderRadius: '4px',
+                  }}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                style={{
+                  padding: '10px 20px',
+                  fontSize: '16px',
+                  backgroundColor: '#e91e63',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  width: '100%',
+                }}
+              >
+                {loading ? 'Disputing...' : 'Dispute (admin)'}
               </button>
             </form>
           </div>
