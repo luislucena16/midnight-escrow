@@ -47,10 +47,6 @@ export interface DeployedEscrowAPI {
     voter: string,
     choice: "release" | "refund"
   ) => Promise<FinalizedCallTxData<any, "vote">>;
-  dispute: (
-    id: number,
-    admin: string
-  ) => Promise<FinalizedCallTxData<any, "dispute">>;
   getContractState: () => Promise<any>;
   getLedgerState: () => Promise<any>;
 }
@@ -116,14 +112,9 @@ export class EscrowAPI implements DeployedEscrowAPI {
                       voter1: escrow.voter1.bytes,
                       voter2: escrow.voter2.bytes,
                       voter3: escrow.voter3.bytes,
-                      voter1Set: escrow.voter1_set === 1n,
-                      voter2Set: escrow.voter2_set === 1n,
-                      voter3Set: escrow.voter3_set === 1n,
                       vote1: voteToStr(escrow.vote1),
                       vote2: voteToStr(escrow.vote2),
                       vote3: voteToStr(escrow.vote3),
-                      releaseVotes: escrow.release_votes,
-                      refundVotes: escrow.refund_votes,
                       state: stateStr,
                       amount: escrow.amount,
                     };
@@ -375,31 +366,6 @@ export class EscrowAPI implements DeployedEscrowAPI {
     return txData;
   }
 
-  async dispute(
-    id: number,
-    admin: string
-  ): Promise<FinalizedCallTxData<EscrowContract, "dispute">> {
-    this.logger.info(`Disputing escrow ${id}...`);
-
-    const adminKey = this.toZswapCoinPublicKey(admin);
-    const txData = await this.allReadyDeployedContract.callTx.dispute(
-      BigInt(id),
-      adminKey
-    );
-
-    this.logger.trace({
-      transactionAdded: {
-        circuit: "dispute",
-        txHash: txData.public.txHash,
-        blockDetails: {
-          blockHash: txData.public.blockHash,
-          blockHeight: txData.public.blockHeight,
-        },
-      },
-    });
-    return txData;
-  }
-
   async getContractState(): Promise<any> {
     try {
       this.logger.info("Getting escrow contract state...", { address: this.deployedContractAddress });
@@ -466,14 +432,9 @@ export class EscrowAPI implements DeployedEscrowAPI {
               voter1: Array.from(escrow.voter1.bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
               voter2: Array.from(escrow.voter2.bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
               voter3: Array.from(escrow.voter3.bytes).map(b => b.toString(16).padStart(2, '0')).join(''),
-              voter1Set: escrow.voter1_set === 1n,
-              voter2Set: escrow.voter2_set === 1n,
-              voter3Set: escrow.voter3_set === 1n,
               vote1: voteToStr(escrow.vote1),
               vote2: voteToStr(escrow.vote2),
               vote3: voteToStr(escrow.vote3),
-              releaseVotes: escrow.release_votes.toString(),
-              refundVotes: escrow.refund_votes.toString(),
               state: stateStr,
               amount: escrow.amount.toString(),
             };

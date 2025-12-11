@@ -49,14 +49,9 @@ export type DerivedEscrow = {
   voter1: Uint8Array;
   voter2: Uint8Array;
   voter3: Uint8Array;
-  voter1Set: boolean;
-  voter2Set: boolean;
-  voter3Set: boolean;
   vote1: "none" | "release" | "refund";
   vote2: "none" | "release" | "refund";
   vote3: "none" | "release" | "refund";
-  releaseVotes: bigint;
-  refundVotes: bigint;
   state: "active" | "released" | "refunded";
   amount: bigint;
 };

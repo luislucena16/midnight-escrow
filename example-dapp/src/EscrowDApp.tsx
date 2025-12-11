@@ -70,7 +70,6 @@ export default function EscrowDApp() {
   const [voteEscrowId, setVoteEscrowId] = useState('');
   const [voteChoice, setVoteChoice] = useState<'release' | 'refund'>('release');
   const [voteAddress, setVoteAddress] = useState<string>('');
-  const [disputeEscrowId, setDisputeEscrowId] = useState('');
   const connectWallet = async () => {
     setLoading(true);
     setError('');
@@ -216,28 +215,6 @@ export default function EscrowDApp() {
     }
   };
 
-  const handleDisputeEscrow = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    if (!escrowApi) {
-      setError('Contract not joined');
-      setLoading(false);
-      return;
-    }
-    try {
-      const escrowId = BigInt(disputeEscrowId);
-      const admin = normalizeContributor(adminAddress || coinPublicKey);
-      await escrowApi.dispute(Number(escrowId), admin);
-      alert(`Dispute executed for escrow ${escrowId}`);
-      setDisputeEscrowId('');
-    } catch (err: any) {
-      setError(err.message || 'Failed to dispute escrow');
-      console.error('Dispute escrow error:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px', fontFamily: 'sans-serif' }}>
@@ -652,55 +629,6 @@ export default function EscrowDApp() {
             </form>
           </div>
 
-          {/* Dispute Escrow Form */}
-          <div
-            style={{
-              border: '1px solid #ddd',
-              padding: '20px',
-              borderRadius: '8px',
-              marginBottom: '30px',
-            }}
-          >
-            <h2>Dispute (admin)</h2>
-            <form onSubmit={handleDisputeEscrow}>
-              <div style={{ marginBottom: '15px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-                  Escrow ID (required) *
-                </label>
-                <input
-                  type="number"
-                  value={disputeEscrowId}
-                  onChange={(e) => setDisputeEscrowId(e.target.value)}
-                  placeholder="e.g., 0"
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '8px',
-                    fontSize: '14px',
-                    border: '1px solid #ccc',
-                    borderRadius: '4px',
-                  }}
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                style={{
-                  padding: '10px 20px',
-                  fontSize: '16px',
-                  backgroundColor: '#e91e63',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  width: '100%',
-                }}
-              >
-                {loading ? 'Disputing...' : 'Dispute (admin)'}
-              </button>
-            </form>
-          </div>
         </div>
       )}
     </div>

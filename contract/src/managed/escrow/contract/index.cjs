@@ -33,19 +33,15 @@ class _ZswapCoinPublicKey_0 {
 
 const _descriptor_2 = new _ZswapCoinPublicKey_0();
 
-const _descriptor_3 = new __compactRuntime.CompactTypeUnsignedInteger(1n, 1);
+const _descriptor_3 = new __compactRuntime.CompactTypeEnum(2, 1);
 
 const _descriptor_4 = new __compactRuntime.CompactTypeEnum(2, 1);
 
-const _descriptor_5 = new __compactRuntime.CompactTypeUnsignedInteger(255n, 1);
-
-const _descriptor_6 = new __compactRuntime.CompactTypeEnum(2, 1);
-
-const _descriptor_7 = new __compactRuntime.CompactTypeUnsignedInteger(340282366920938463463374607431768211455n, 16);
+const _descriptor_5 = new __compactRuntime.CompactTypeUnsignedInteger(340282366920938463463374607431768211455n, 16);
 
 class _Escrow_0 {
   alignment() {
-    return _descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_3.alignment().concat(_descriptor_3.alignment().concat(_descriptor_3.alignment().concat(_descriptor_4.alignment().concat(_descriptor_4.alignment().concat(_descriptor_4.alignment().concat(_descriptor_5.alignment().concat(_descriptor_5.alignment().concat(_descriptor_6.alignment().concat(_descriptor_7.alignment())))))))))))))));
+    return _descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_3.alignment().concat(_descriptor_3.alignment().concat(_descriptor_3.alignment().concat(_descriptor_4.alignment().concat(_descriptor_5.alignment()))))))))));
   }
   fromValue(value_0) {
     return {
@@ -55,65 +51,60 @@ class _Escrow_0 {
       voter1: _descriptor_2.fromValue(value_0),
       voter2: _descriptor_2.fromValue(value_0),
       voter3: _descriptor_2.fromValue(value_0),
-      voter1_set: _descriptor_3.fromValue(value_0),
-      voter2_set: _descriptor_3.fromValue(value_0),
-      voter3_set: _descriptor_3.fromValue(value_0),
-      vote1: _descriptor_4.fromValue(value_0),
-      vote2: _descriptor_4.fromValue(value_0),
-      vote3: _descriptor_4.fromValue(value_0),
-      release_votes: _descriptor_5.fromValue(value_0),
-      refund_votes: _descriptor_5.fromValue(value_0),
-      state: _descriptor_6.fromValue(value_0),
-      amount: _descriptor_7.fromValue(value_0)
+      vote1: _descriptor_3.fromValue(value_0),
+      vote2: _descriptor_3.fromValue(value_0),
+      vote3: _descriptor_3.fromValue(value_0),
+      state: _descriptor_4.fromValue(value_0),
+      amount: _descriptor_5.fromValue(value_0)
     }
   }
   toValue(value_0) {
-    return _descriptor_2.toValue(value_0.contributor).concat(_descriptor_2.toValue(value_0.sender).concat(_descriptor_2.toValue(value_0.admin).concat(_descriptor_2.toValue(value_0.voter1).concat(_descriptor_2.toValue(value_0.voter2).concat(_descriptor_2.toValue(value_0.voter3).concat(_descriptor_3.toValue(value_0.voter1_set).concat(_descriptor_3.toValue(value_0.voter2_set).concat(_descriptor_3.toValue(value_0.voter3_set).concat(_descriptor_4.toValue(value_0.vote1).concat(_descriptor_4.toValue(value_0.vote2).concat(_descriptor_4.toValue(value_0.vote3).concat(_descriptor_5.toValue(value_0.release_votes).concat(_descriptor_5.toValue(value_0.refund_votes).concat(_descriptor_6.toValue(value_0.state).concat(_descriptor_7.toValue(value_0.amount))))))))))))))));
+    return _descriptor_2.toValue(value_0.contributor).concat(_descriptor_2.toValue(value_0.sender).concat(_descriptor_2.toValue(value_0.admin).concat(_descriptor_2.toValue(value_0.voter1).concat(_descriptor_2.toValue(value_0.voter2).concat(_descriptor_2.toValue(value_0.voter3).concat(_descriptor_3.toValue(value_0.vote1).concat(_descriptor_3.toValue(value_0.vote2).concat(_descriptor_3.toValue(value_0.vote3).concat(_descriptor_4.toValue(value_0.state).concat(_descriptor_5.toValue(value_0.amount)))))))))));
   }
 }
 
-const _descriptor_8 = new _Escrow_0();
+const _descriptor_6 = new _Escrow_0();
 
-const _descriptor_9 = new __compactRuntime.CompactTypeUnsignedInteger(18446744073709551615n, 8);
+const _descriptor_7 = new __compactRuntime.CompactTypeUnsignedInteger(18446744073709551615n, 8);
 
 class _QualifiedCoinInfo_0 {
   alignment() {
-    return _descriptor_1.alignment().concat(_descriptor_1.alignment().concat(_descriptor_7.alignment().concat(_descriptor_9.alignment())));
+    return _descriptor_1.alignment().concat(_descriptor_1.alignment().concat(_descriptor_5.alignment().concat(_descriptor_7.alignment())));
   }
   fromValue(value_0) {
     return {
       nonce: _descriptor_1.fromValue(value_0),
       color: _descriptor_1.fromValue(value_0),
-      value: _descriptor_7.fromValue(value_0),
-      mt_index: _descriptor_9.fromValue(value_0)
+      value: _descriptor_5.fromValue(value_0),
+      mt_index: _descriptor_7.fromValue(value_0)
     }
   }
   toValue(value_0) {
-    return _descriptor_1.toValue(value_0.nonce).concat(_descriptor_1.toValue(value_0.color).concat(_descriptor_7.toValue(value_0.value).concat(_descriptor_9.toValue(value_0.mt_index))));
+    return _descriptor_1.toValue(value_0.nonce).concat(_descriptor_1.toValue(value_0.color).concat(_descriptor_5.toValue(value_0.value).concat(_descriptor_7.toValue(value_0.mt_index))));
   }
 }
 
-const _descriptor_10 = new _QualifiedCoinInfo_0();
+const _descriptor_8 = new _QualifiedCoinInfo_0();
 
 class _CoinInfo_0 {
   alignment() {
-    return _descriptor_1.alignment().concat(_descriptor_1.alignment().concat(_descriptor_7.alignment()));
+    return _descriptor_1.alignment().concat(_descriptor_1.alignment().concat(_descriptor_5.alignment()));
   }
   fromValue(value_0) {
     return {
       nonce: _descriptor_1.fromValue(value_0),
       color: _descriptor_1.fromValue(value_0),
-      value: _descriptor_7.fromValue(value_0)
+      value: _descriptor_5.fromValue(value_0)
     }
   }
   toValue(value_0) {
-    return _descriptor_1.toValue(value_0.nonce).concat(_descriptor_1.toValue(value_0.color).concat(_descriptor_7.toValue(value_0.value)));
+    return _descriptor_1.toValue(value_0.nonce).concat(_descriptor_1.toValue(value_0.color).concat(_descriptor_5.toValue(value_0.value)));
   }
 }
 
-const _descriptor_11 = new _CoinInfo_0();
+const _descriptor_9 = new _CoinInfo_0();
 
-const _descriptor_12 = new __compactRuntime.CompactTypeBoolean();
+const _descriptor_10 = new __compactRuntime.CompactTypeBoolean();
 
 class _ContractAddress_0 {
   alignment() {
@@ -129,84 +120,86 @@ class _ContractAddress_0 {
   }
 }
 
-const _descriptor_13 = new _ContractAddress_0();
+const _descriptor_11 = new _ContractAddress_0();
 
 class _Either_0 {
   alignment() {
-    return _descriptor_12.alignment().concat(_descriptor_2.alignment().concat(_descriptor_13.alignment()));
+    return _descriptor_10.alignment().concat(_descriptor_2.alignment().concat(_descriptor_11.alignment()));
   }
   fromValue(value_0) {
     return {
-      is_left: _descriptor_12.fromValue(value_0),
+      is_left: _descriptor_10.fromValue(value_0),
       left: _descriptor_2.fromValue(value_0),
-      right: _descriptor_13.fromValue(value_0)
+      right: _descriptor_11.fromValue(value_0)
     }
   }
   toValue(value_0) {
-    return _descriptor_12.toValue(value_0.is_left).concat(_descriptor_2.toValue(value_0.left).concat(_descriptor_13.toValue(value_0.right)));
+    return _descriptor_10.toValue(value_0.is_left).concat(_descriptor_2.toValue(value_0.left).concat(_descriptor_11.toValue(value_0.right)));
   }
 }
 
-const _descriptor_14 = new _Either_0();
+const _descriptor_12 = new _Either_0();
 
 class _Maybe_0 {
   alignment() {
-    return _descriptor_12.alignment().concat(_descriptor_11.alignment());
+    return _descriptor_10.alignment().concat(_descriptor_9.alignment());
   }
   fromValue(value_0) {
     return {
-      is_some: _descriptor_12.fromValue(value_0),
-      value: _descriptor_11.fromValue(value_0)
+      is_some: _descriptor_10.fromValue(value_0),
+      value: _descriptor_9.fromValue(value_0)
     }
   }
   toValue(value_0) {
-    return _descriptor_12.toValue(value_0.is_some).concat(_descriptor_11.toValue(value_0.value));
+    return _descriptor_10.toValue(value_0.is_some).concat(_descriptor_9.toValue(value_0.value));
   }
 }
 
-const _descriptor_15 = new _Maybe_0();
+const _descriptor_13 = new _Maybe_0();
 
 class _SendResult_0 {
   alignment() {
-    return _descriptor_15.alignment().concat(_descriptor_11.alignment());
+    return _descriptor_13.alignment().concat(_descriptor_9.alignment());
   }
   fromValue(value_0) {
     return {
-      change: _descriptor_15.fromValue(value_0),
-      sent: _descriptor_11.fromValue(value_0)
+      change: _descriptor_13.fromValue(value_0),
+      sent: _descriptor_9.fromValue(value_0)
     }
   }
   toValue(value_0) {
-    return _descriptor_15.toValue(value_0.change).concat(_descriptor_11.toValue(value_0.sent));
+    return _descriptor_13.toValue(value_0.change).concat(_descriptor_9.toValue(value_0.sent));
   }
 }
 
-const _descriptor_16 = new _SendResult_0();
+const _descriptor_14 = new _SendResult_0();
 
-const _descriptor_17 = new __compactRuntime.CompactTypeField();
+const _descriptor_15 = new __compactRuntime.CompactTypeField();
 
-const _descriptor_18 = new __compactRuntime.CompactTypeVector(2, _descriptor_17);
+const _descriptor_16 = new __compactRuntime.CompactTypeVector(2, _descriptor_15);
 
-const _descriptor_19 = new __compactRuntime.CompactTypeBytes(6);
+const _descriptor_17 = new __compactRuntime.CompactTypeBytes(6);
 
 class _CoinPreimage_0 {
   alignment() {
-    return _descriptor_11.alignment().concat(_descriptor_12.alignment().concat(_descriptor_1.alignment().concat(_descriptor_19.alignment())));
+    return _descriptor_9.alignment().concat(_descriptor_10.alignment().concat(_descriptor_1.alignment().concat(_descriptor_17.alignment())));
   }
   fromValue(value_0) {
     return {
-      info: _descriptor_11.fromValue(value_0),
-      dataType: _descriptor_12.fromValue(value_0),
+      info: _descriptor_9.fromValue(value_0),
+      dataType: _descriptor_10.fromValue(value_0),
       data: _descriptor_1.fromValue(value_0),
-      domain_sep: _descriptor_19.fromValue(value_0)
+      domain_sep: _descriptor_17.fromValue(value_0)
     }
   }
   toValue(value_0) {
-    return _descriptor_11.toValue(value_0.info).concat(_descriptor_12.toValue(value_0.dataType).concat(_descriptor_1.toValue(value_0.data).concat(_descriptor_19.toValue(value_0.domain_sep))));
+    return _descriptor_9.toValue(value_0.info).concat(_descriptor_10.toValue(value_0.dataType).concat(_descriptor_1.toValue(value_0.data).concat(_descriptor_17.toValue(value_0.domain_sep))));
   }
 }
 
-const _descriptor_20 = new _CoinPreimage_0();
+const _descriptor_18 = new _CoinPreimage_0();
+
+const _descriptor_19 = new __compactRuntime.CompactTypeUnsignedInteger(255n, 1);
 
 class Contract {
   witnesses;
@@ -232,43 +225,43 @@ class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.originalState != undefined && contextOrig_0.transactionContext != undefined)) {
           __compactRuntime.type_error('create',
                                       'argument 1 (as invoked from Typescript)',
-                                      'escrow.compact line 34 char 1',
+                                      'escrow.compact line 29 char 1',
                                       'CircuitContext',
                                       contextOrig_0)
         }
         if (!(typeof(contributor_0) === 'object' && contributor_0.bytes.buffer instanceof ArrayBuffer && contributor_0.bytes.BYTES_PER_ELEMENT === 1 && contributor_0.bytes.length === 32)) {
           __compactRuntime.type_error('create',
                                       'argument 1 (argument 2 as invoked from Typescript)',
-                                      'escrow.compact line 34 char 1',
+                                      'escrow.compact line 29 char 1',
                                       'struct ZswapCoinPublicKey<bytes: Bytes<32>>',
                                       contributor_0)
         }
         if (!(typeof(sender_0) === 'object' && sender_0.bytes.buffer instanceof ArrayBuffer && sender_0.bytes.BYTES_PER_ELEMENT === 1 && sender_0.bytes.length === 32)) {
           __compactRuntime.type_error('create',
                                       'argument 2 (argument 3 as invoked from Typescript)',
-                                      'escrow.compact line 34 char 1',
+                                      'escrow.compact line 29 char 1',
                                       'struct ZswapCoinPublicKey<bytes: Bytes<32>>',
                                       sender_0)
         }
         if (!(typeof(admin_0) === 'object' && admin_0.bytes.buffer instanceof ArrayBuffer && admin_0.bytes.BYTES_PER_ELEMENT === 1 && admin_0.bytes.length === 32)) {
           __compactRuntime.type_error('create',
                                       'argument 3 (argument 4 as invoked from Typescript)',
-                                      'escrow.compact line 34 char 1',
+                                      'escrow.compact line 29 char 1',
                                       'struct ZswapCoinPublicKey<bytes: Bytes<32>>',
                                       admin_0)
         }
         if (!(typeof(coin_0) === 'object' && coin_0.nonce.buffer instanceof ArrayBuffer && coin_0.nonce.BYTES_PER_ELEMENT === 1 && coin_0.nonce.length === 32 && coin_0.color.buffer instanceof ArrayBuffer && coin_0.color.BYTES_PER_ELEMENT === 1 && coin_0.color.length === 32 && typeof(coin_0.value) === 'bigint' && coin_0.value >= 0n && coin_0.value <= 340282366920938463463374607431768211455n)) {
           __compactRuntime.type_error('create',
                                       'argument 4 (argument 5 as invoked from Typescript)',
-                                      'escrow.compact line 34 char 1',
+                                      'escrow.compact line 29 char 1',
                                       'struct CoinInfo<nonce: Bytes<32>, color: Bytes<32>, value: Uint<0..340282366920938463463374607431768211455>>',
                                       coin_0)
         }
         const context = { ...contextOrig_0 };
         const partialProofData = {
           input: {
-            value: _descriptor_2.toValue(contributor_0).concat(_descriptor_2.toValue(sender_0).concat(_descriptor_2.toValue(admin_0).concat(_descriptor_11.toValue(coin_0)))),
-            alignment: _descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_11.alignment())))
+            value: _descriptor_2.toValue(contributor_0).concat(_descriptor_2.toValue(sender_0).concat(_descriptor_2.toValue(admin_0).concat(_descriptor_9.toValue(coin_0)))),
+            alignment: _descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_2.alignment().concat(_descriptor_9.alignment())))
           },
           output: undefined,
           publicTranscript: [],
@@ -293,21 +286,21 @@ class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.originalState != undefined && contextOrig_0.transactionContext != undefined)) {
           __compactRuntime.type_error('release',
                                       'argument 1 (as invoked from Typescript)',
-                                      'escrow.compact line 80 char 1',
+                                      'escrow.compact line 66 char 1',
                                       'CircuitContext',
                                       contextOrig_0)
         }
         if (!(typeof(id_0) === 'bigint' && id_0 >= 0n && id_0 <= 4294967295n)) {
           __compactRuntime.type_error('release',
                                       'argument 1 (argument 2 as invoked from Typescript)',
-                                      'escrow.compact line 80 char 1',
+                                      'escrow.compact line 66 char 1',
                                       'Uint<0..4294967295>',
                                       id_0)
         }
         if (!(typeof(caller_0) === 'object' && caller_0.bytes.buffer instanceof ArrayBuffer && caller_0.bytes.BYTES_PER_ELEMENT === 1 && caller_0.bytes.length === 32)) {
           __compactRuntime.type_error('release',
                                       'argument 2 (argument 3 as invoked from Typescript)',
-                                      'escrow.compact line 80 char 1',
+                                      'escrow.compact line 66 char 1',
                                       'struct ZswapCoinPublicKey<bytes: Bytes<32>>',
                                       caller_0)
         }
@@ -338,21 +331,21 @@ class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.originalState != undefined && contextOrig_0.transactionContext != undefined)) {
           __compactRuntime.type_error('refund',
                                       'argument 1 (as invoked from Typescript)',
-                                      'escrow.compact line 120 char 1',
+                                      'escrow.compact line 99 char 1',
                                       'CircuitContext',
                                       contextOrig_0)
         }
         if (!(typeof(id_0) === 'bigint' && id_0 >= 0n && id_0 <= 4294967295n)) {
           __compactRuntime.type_error('refund',
                                       'argument 1 (argument 2 as invoked from Typescript)',
-                                      'escrow.compact line 120 char 1',
+                                      'escrow.compact line 99 char 1',
                                       'Uint<0..4294967295>',
                                       id_0)
         }
         if (!(typeof(caller_0) === 'object' && caller_0.bytes.buffer instanceof ArrayBuffer && caller_0.bytes.BYTES_PER_ELEMENT === 1 && caller_0.bytes.length === 32)) {
           __compactRuntime.type_error('refund',
                                       'argument 2 (argument 3 as invoked from Typescript)',
-                                      'escrow.compact line 120 char 1',
+                                      'escrow.compact line 99 char 1',
                                       'struct ZswapCoinPublicKey<bytes: Bytes<32>>',
                                       caller_0)
         }
@@ -384,36 +377,36 @@ class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.originalState != undefined && contextOrig_0.transactionContext != undefined)) {
           __compactRuntime.type_error('vote',
                                       'argument 1 (as invoked from Typescript)',
-                                      'escrow.compact line 159 char 1',
+                                      'escrow.compact line 131 char 1',
                                       'CircuitContext',
                                       contextOrig_0)
         }
         if (!(typeof(id_0) === 'bigint' && id_0 >= 0n && id_0 <= 4294967295n)) {
           __compactRuntime.type_error('vote',
                                       'argument 1 (argument 2 as invoked from Typescript)',
-                                      'escrow.compact line 159 char 1',
+                                      'escrow.compact line 131 char 1',
                                       'Uint<0..4294967295>',
                                       id_0)
         }
         if (!(typeof(voter_0) === 'object' && voter_0.bytes.buffer instanceof ArrayBuffer && voter_0.bytes.BYTES_PER_ELEMENT === 1 && voter_0.bytes.length === 32)) {
           __compactRuntime.type_error('vote',
                                       'argument 2 (argument 3 as invoked from Typescript)',
-                                      'escrow.compact line 159 char 1',
+                                      'escrow.compact line 131 char 1',
                                       'struct ZswapCoinPublicKey<bytes: Bytes<32>>',
                                       voter_0)
         }
         if (!(typeof(vote_choice_0) === 'number' && vote_choice_0 >= 0 && vote_choice_0 <= 2)) {
           __compactRuntime.type_error('vote',
                                       'argument 3 (argument 4 as invoked from Typescript)',
-                                      'escrow.compact line 159 char 1',
+                                      'escrow.compact line 131 char 1',
                                       'Enum<ESCROW_VOTE, none, release, refund>',
                                       vote_choice_0)
         }
         const context = { ...contextOrig_0 };
         const partialProofData = {
           input: {
-            value: _descriptor_0.toValue(id_0).concat(_descriptor_2.toValue(voter_0).concat(_descriptor_4.toValue(vote_choice_0))),
-            alignment: _descriptor_0.alignment().concat(_descriptor_2.alignment().concat(_descriptor_4.alignment()))
+            value: _descriptor_0.toValue(id_0).concat(_descriptor_2.toValue(voter_0).concat(_descriptor_3.toValue(vote_choice_0))),
+            alignment: _descriptor_0.alignment().concat(_descriptor_2.alignment().concat(_descriptor_3.alignment()))
           },
           output: undefined,
           publicTranscript: [],
@@ -426,59 +419,13 @@ class Contract {
                                       vote_choice_0);
         partialProofData.output = { value: [], alignment: [] };
         return { result: result_0, context: context, proofData: partialProofData };
-      },
-      dispute: (...args_1) => {
-        if (args_1.length !== 3) {
-          throw new __compactRuntime.CompactError(`dispute: expected 3 arguments (as invoked from Typescript), received ${args_1.length}`);
-        }
-        const contextOrig_0 = args_1[0];
-        const id_0 = args_1[1];
-        const admin_0 = args_1[2];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.originalState != undefined && contextOrig_0.transactionContext != undefined)) {
-          __compactRuntime.type_error('dispute',
-                                      'argument 1 (as invoked from Typescript)',
-                                      'escrow.compact line 315 char 1',
-                                      'CircuitContext',
-                                      contextOrig_0)
-        }
-        if (!(typeof(id_0) === 'bigint' && id_0 >= 0n && id_0 <= 4294967295n)) {
-          __compactRuntime.type_error('dispute',
-                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                      'escrow.compact line 315 char 1',
-                                      'Uint<0..4294967295>',
-                                      id_0)
-        }
-        if (!(typeof(admin_0) === 'object' && admin_0.bytes.buffer instanceof ArrayBuffer && admin_0.bytes.BYTES_PER_ELEMENT === 1 && admin_0.bytes.length === 32)) {
-          __compactRuntime.type_error('dispute',
-                                      'argument 2 (argument 3 as invoked from Typescript)',
-                                      'escrow.compact line 315 char 1',
-                                      'struct ZswapCoinPublicKey<bytes: Bytes<32>>',
-                                      admin_0)
-        }
-        const context = { ...contextOrig_0 };
-        const partialProofData = {
-          input: {
-            value: _descriptor_0.toValue(id_0).concat(_descriptor_2.toValue(admin_0)),
-            alignment: _descriptor_0.alignment().concat(_descriptor_2.alignment())
-          },
-          output: undefined,
-          publicTranscript: [],
-          privateTranscriptOutputs: []
-        };
-        const result_0 = this._dispute_0(context,
-                                         partialProofData,
-                                         id_0,
-                                         admin_0);
-        partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData };
       }
     };
     this.impureCircuits = {
       create: this.circuits.create,
       release: this.circuits.release,
       refund: this.circuits.refund,
-      vote: this.circuits.vote,
-      dispute: this.circuits.dispute
+      vote: this.circuits.vote
     };
   }
   initialState(...args_0) {
@@ -505,7 +452,6 @@ class Contract {
     state_0.setOperation('release', new __compactRuntime.ContractOperation());
     state_0.setOperation('refund', new __compactRuntime.ContractOperation());
     state_0.setOperation('vote', new __compactRuntime.ContractOperation());
-    state_0.setOperation('dispute', new __compactRuntime.ContractOperation());
     const context = {
       originalState: state_0,
       currentPrivateState: constructorContext_0.initialPrivateState,
@@ -522,8 +468,8 @@ class Contract {
                     partialProofData,
                     [
                      { push: { storage: false,
-                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_5.toValue(0n),
-                                                                            alignment: _descriptor_5.alignment() }).encode() } },
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_19.toValue(0n),
+                                                                            alignment: _descriptor_19.alignment() }).encode() } },
                      { push: { storage: true,
                                value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(0n),
                                                                             alignment: _descriptor_0.alignment() }).encode() } },
@@ -532,8 +478,8 @@ class Contract {
                     partialProofData,
                     [
                      { push: { storage: false,
-                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_5.toValue(1n),
-                                                                            alignment: _descriptor_5.alignment() }).encode() } },
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_19.toValue(1n),
+                                                                            alignment: _descriptor_19.alignment() }).encode() } },
                      { push: { storage: true,
                                value: __compactRuntime.StateValue.newMap(
                                         new __compactRuntime.StateMap()
@@ -543,19 +489,19 @@ class Contract {
                     partialProofData,
                     [
                      { push: { storage: false,
-                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_5.toValue(2n),
-                                                                            alignment: _descriptor_5.alignment() }).encode() } },
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_19.toValue(2n),
+                                                                            alignment: _descriptor_19.alignment() }).encode() } },
                      { push: { storage: true,
-                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_10.toValue({ nonce: new Uint8Array(32), color: new Uint8Array(32), value: 0n, mt_index: 0n }),
-                                                                            alignment: _descriptor_10.alignment() }).encode() } },
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue({ nonce: new Uint8Array(32), color: new Uint8Array(32), value: 0n, mt_index: 0n }),
+                                                                            alignment: _descriptor_8.alignment() }).encode() } },
                      { ins: { cached: false, n: 1 } }]);
     const tmp_0 = 0n;
     Contract._query(context,
                     partialProofData,
                     [
                      { push: { storage: false,
-                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_5.toValue(0n),
-                                                                            alignment: _descriptor_5.alignment() }).encode() } },
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_19.toValue(0n),
+                                                                            alignment: _descriptor_19.alignment() }).encode() } },
                      { push: { storage: true,
                                value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(tmp_0),
                                                                             alignment: _descriptor_0.alignment() }).encode() } },
@@ -580,11 +526,11 @@ class Contract {
     return { is_left: false, left: { bytes: new Uint8Array(32) }, right: value_0 };
   }
   _transientHash_0(value_0) {
-    const result_0 = __compactRuntime.transientHash(_descriptor_18, value_0);
+    const result_0 = __compactRuntime.transientHash(_descriptor_16, value_0);
     return result_0;
   }
   _persistentHash_0(value_0) {
-    const result_0 = __compactRuntime.persistentHash(_descriptor_20, value_0);
+    const result_0 = __compactRuntime.persistentHash(_descriptor_18, value_0);
     return result_0;
   }
   _degradeToTransient_0(x_0) {
@@ -614,7 +560,7 @@ class Contract {
     return result_0;
   }
   _receive_0(context, partialProofData, coin_0) {
-    const recipient_0 = this._right_0(_descriptor_13.fromValue(Contract._query(context,
+    const recipient_0 = this._right_0(_descriptor_11.fromValue(Contract._query(context,
                                                                                partialProofData,
                                                                                [
                                                                                 { dup: { n: 2 } },
@@ -622,8 +568,8 @@ class Contract {
                                                                                          pushPath: false,
                                                                                          path: [
                                                                                                 { tag: 'value',
-                                                                                                  value: { value: _descriptor_5.toValue(0n),
-                                                                                                           alignment: _descriptor_5.alignment() } }] } },
+                                                                                                  value: { value: _descriptor_19.toValue(0n),
+                                                                                                           alignment: _descriptor_19.alignment() } }] } },
                                                                                 { popeq: { cached: true,
                                                                                            result: undefined } }]).value));
     this._createZswapOutput_0(context, partialProofData, coin_0, recipient_0);
@@ -636,8 +582,8 @@ class Contract {
                               pushPath: true,
                               path: [
                                      { tag: 'value',
-                                       value: { value: _descriptor_5.toValue(1n),
-                                                alignment: _descriptor_5.alignment() } }] } },
+                                       value: { value: _descriptor_19.toValue(1n),
+                                                alignment: _descriptor_19.alignment() } }] } },
                      { push: { storage: false,
                                value: __compactRuntime.StateValue.newCell({ value: _descriptor_1.toValue(tmp_0),
                                                                             alignment: _descriptor_1.alignment() }).encode() } },
@@ -648,7 +594,7 @@ class Contract {
     return [];
   }
   _send_0(context, partialProofData, input_0, recipient_0, value_0) {
-    const selfAddr_0 = _descriptor_13.fromValue(Contract._query(context,
+    const selfAddr_0 = _descriptor_11.fromValue(Contract._query(context,
                                                                 partialProofData,
                                                                 [
                                                                  { dup: { n: 2 } },
@@ -656,8 +602,8 @@ class Contract {
                                                                           pushPath: false,
                                                                           path: [
                                                                                  { tag: 'value',
-                                                                                   value: { value: _descriptor_5.toValue(0n),
-                                                                                            alignment: _descriptor_5.alignment() } }] } },
+                                                                                   value: { value: _descriptor_19.toValue(0n),
+                                                                                            alignment: _descriptor_19.alignment() } }] } },
                                                                  { popeq: { cached: true,
                                                                             result: undefined } }]).value);
     this._createZswapInput_0(context, partialProofData, input_0);
@@ -671,8 +617,8 @@ class Contract {
                               pushPath: true,
                               path: [
                                      { tag: 'value',
-                                       value: { value: _descriptor_5.toValue(0n),
-                                                alignment: _descriptor_5.alignment() } }] } },
+                                       value: { value: _descriptor_19.toValue(0n),
+                                                alignment: _descriptor_19.alignment() } }] } },
                      { push: { storage: false,
                                value: __compactRuntime.StateValue.newCell({ value: _descriptor_1.toValue(tmp_0),
                                                                             alignment: _descriptor_1.alignment() }).encode() } },
@@ -702,8 +648,8 @@ class Contract {
                               pushPath: true,
                               path: [
                                      { tag: 'value',
-                                       value: { value: _descriptor_5.toValue(2n),
-                                                alignment: _descriptor_5.alignment() } }] } },
+                                       value: { value: _descriptor_19.toValue(2n),
+                                                alignment: _descriptor_19.alignment() } }] } },
                      { push: { storage: false,
                                value: __compactRuntime.StateValue.newCell({ value: _descriptor_1.toValue(tmp_1),
                                                                             alignment: _descriptor_1.alignment() }).encode() } },
@@ -735,8 +681,8 @@ class Contract {
                                 pushPath: true,
                                 path: [
                                        { tag: 'value',
-                                         value: { value: _descriptor_5.toValue(2n),
-                                                  alignment: _descriptor_5.alignment() } }] } },
+                                         value: { value: _descriptor_19.toValue(2n),
+                                                  alignment: _descriptor_19.alignment() } }] } },
                        { push: { storage: false,
                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_1.toValue(cm_0),
                                                                               alignment: _descriptor_1.alignment() }).encode() } },
@@ -752,8 +698,8 @@ class Contract {
                                 pushPath: true,
                                 path: [
                                        { tag: 'value',
-                                         value: { value: _descriptor_5.toValue(1n),
-                                                  alignment: _descriptor_5.alignment() } }] } },
+                                         value: { value: _descriptor_19.toValue(1n),
+                                                  alignment: _descriptor_19.alignment() } }] } },
                        { push: { storage: false,
                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_1.toValue(cm_0),
                                                                               alignment: _descriptor_1.alignment() }).encode() } },
@@ -793,7 +739,7 @@ class Contract {
     __compactRuntime.assert(!this._equal_3(sender_0, admin_0),
                             'Sender and admin must differ');
     this._receive_0(context, partialProofData, coin_0);
-    const contractAddress_0 = this._right_0(_descriptor_13.fromValue(Contract._query(context,
+    const contractAddress_0 = this._right_0(_descriptor_11.fromValue(Contract._query(context,
                                                                                      partialProofData,
                                                                                      [
                                                                                       { dup: { n: 2 } },
@@ -801,42 +747,42 @@ class Contract {
                                                                                                pushPath: false,
                                                                                                path: [
                                                                                                       { tag: 'value',
-                                                                                                        value: { value: _descriptor_5.toValue(0n),
-                                                                                                                 alignment: _descriptor_5.alignment() } }] } },
+                                                                                                        value: { value: _descriptor_19.toValue(0n),
+                                                                                                                 alignment: _descriptor_19.alignment() } }] } },
                                                                                       { popeq: { cached: true,
                                                                                                  result: undefined } }]).value));
     __compactRuntime.hasCoinCommitment(context, coin_0, contractAddress_0) ? Contract._query(context,
                                                                                              partialProofData,
                                                                                              [
                                                                                               { push: { storage: false,
-                                                                                                        value: __compactRuntime.StateValue.newCell({ value: _descriptor_5.toValue(2n),
-                                                                                                                                                     alignment: _descriptor_5.alignment() }).encode() } },
+                                                                                                        value: __compactRuntime.StateValue.newCell({ value: _descriptor_19.toValue(2n),
+                                                                                                                                                     alignment: _descriptor_19.alignment() }).encode() } },
                                                                                               { dup: { n: 3 } },
                                                                                               { push: { storage: false,
                                                                                                         value: __compactRuntime.StateValue.newCell(__compactRuntime.coinCommitment(
-                                                                                                                                                     { value: _descriptor_11.toValue(coin_0),
-                                                                                                                                                       alignment: _descriptor_11.alignment() },
-                                                                                                                                                     { value: _descriptor_14.toValue(contractAddress_0),
-                                                                                                                                                       alignment: _descriptor_14.alignment() }
+                                                                                                                                                     { value: _descriptor_9.toValue(coin_0),
+                                                                                                                                                       alignment: _descriptor_9.alignment() },
+                                                                                                                                                     { value: _descriptor_12.toValue(contractAddress_0),
+                                                                                                                                                       alignment: _descriptor_12.alignment() }
                                                                                                                                                    )).encode() } },
                                                                                               { idx: { cached: true,
                                                                                                        pushPath: false,
                                                                                                        path: [
                                                                                                               { tag: 'value',
-                                                                                                                value: { value: _descriptor_5.toValue(1n),
-                                                                                                                         alignment: _descriptor_5.alignment() } },
+                                                                                                                value: { value: _descriptor_19.toValue(1n),
+                                                                                                                         alignment: _descriptor_19.alignment() } },
                                                                                                               { tag: 'stack' }] } },
                                                                                               { push: { storage: false,
-                                                                                                        value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(coin_0),
-                                                                                                                                                     alignment: _descriptor_11.alignment() }).encode() } },
+                                                                                                        value: __compactRuntime.StateValue.newCell({ value: _descriptor_9.toValue(coin_0),
+                                                                                                                                                     alignment: _descriptor_9.alignment() }).encode() } },
                                                                                               { swap: { n: 0 } },
                                                                                               { concat: { cached: true,
                                                                                                           n: 91 } },
                                                                                               { ins: { cached: false,
-                                                                                                       n: 1 } }]) : (() => { throw new __compactRuntime.CompactError(`escrow.compact line 50 char 5: Coin commitment not found. Check the coin has been received (or call 'createZswapOutput')`); })();
+                                                                                                       n: 1 } }]) : (() => { throw new __compactRuntime.CompactError(`escrow.compact line 42 char 5: Coin commitment not found. Check the coin has been received (or call 'createZswapOutput')`); })();
     const tmp_0 = ((t1) => {
                     if (t1 > 4294967295n) {
-                      throw new __compactRuntime.CompactError('escrow.compact line 53 char 22: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 4294967295');
+                      throw new __compactRuntime.CompactError('escrow.compact line 44 char 22: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 4294967295');
                     }
                     return t1;
                   })(_descriptor_0.fromValue(Contract._query(context,
@@ -847,8 +793,8 @@ class Contract {
                                                                        pushPath: false,
                                                                        path: [
                                                                               { tag: 'value',
-                                                                                value: { value: _descriptor_5.toValue(0n),
-                                                                                         alignment: _descriptor_5.alignment() } }] } },
+                                                                                value: { value: _descriptor_19.toValue(0n),
+                                                                                         alignment: _descriptor_19.alignment() } }] } },
                                                               { popeq: { cached: false,
                                                                          result: undefined } }]).value)
                      +
@@ -857,26 +803,22 @@ class Contract {
                     partialProofData,
                     [
                      { push: { storage: false,
-                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_5.toValue(0n),
-                                                                            alignment: _descriptor_5.alignment() }).encode() } },
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_19.toValue(0n),
+                                                                            alignment: _descriptor_19.alignment() }).encode() } },
                      { push: { storage: true,
                                value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(tmp_0),
                                                                             alignment: _descriptor_0.alignment() }).encode() } },
                      { ins: { cached: false, n: 1 } }]);
+    const placeholder_0 = contributor_0;
     const newEscrow_0 = { contributor: contributor_0,
                           sender: sender_0,
                           admin: admin_0,
-                          voter1: contributor_0,
-                          voter2: contributor_0,
-                          voter3: contributor_0,
-                          voter1_set: 0n,
-                          voter2_set: 0n,
-                          voter3_set: 0n,
+                          voter1: placeholder_0,
+                          voter2: placeholder_0,
+                          voter3: placeholder_0,
                           vote1: 0,
                           vote2: 0,
                           vote3: 0,
-                          release_votes: 0n,
-                          refund_votes: 0n,
                           state: 0,
                           amount: coin_0.value };
     const tmp_1 = _descriptor_0.fromValue(Contract._query(context,
@@ -887,8 +829,8 @@ class Contract {
                                                                     pushPath: false,
                                                                     path: [
                                                                            { tag: 'value',
-                                                                             value: { value: _descriptor_5.toValue(0n),
-                                                                                      alignment: _descriptor_5.alignment() } }] } },
+                                                                             value: { value: _descriptor_19.toValue(0n),
+                                                                                      alignment: _descriptor_19.alignment() } }] } },
                                                            { popeq: { cached: false,
                                                                       result: undefined } }]).value);
     Contract._query(context,
@@ -898,14 +840,14 @@ class Contract {
                               pushPath: true,
                               path: [
                                      { tag: 'value',
-                                       value: { value: _descriptor_5.toValue(1n),
-                                                alignment: _descriptor_5.alignment() } }] } },
+                                       value: { value: _descriptor_19.toValue(1n),
+                                                alignment: _descriptor_19.alignment() } }] } },
                      { push: { storage: false,
                                value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(tmp_1),
                                                                             alignment: _descriptor_0.alignment() }).encode() } },
                      { push: { storage: true,
-                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue(newEscrow_0),
-                                                                            alignment: _descriptor_8.alignment() }).encode() } },
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_6.toValue(newEscrow_0),
+                                                                            alignment: _descriptor_6.alignment() }).encode() } },
                      { ins: { cached: false, n: 1 } },
                      { ins: { cached: true, n: 1 } }]);
     return _descriptor_0.fromValue(Contract._query(context,
@@ -916,13 +858,13 @@ class Contract {
                                                              pushPath: false,
                                                              path: [
                                                                     { tag: 'value',
-                                                                      value: { value: _descriptor_5.toValue(0n),
-                                                                               alignment: _descriptor_5.alignment() } }] } },
+                                                                      value: { value: _descriptor_19.toValue(0n),
+                                                                               alignment: _descriptor_19.alignment() } }] } },
                                                     { popeq: { cached: false,
                                                                result: undefined } }]).value);
   }
   _release_0(context, partialProofData, id_0, caller_0) {
-    const e_0 = _descriptor_8.fromValue(Contract._query(context,
+    const e_0 = _descriptor_6.fromValue(Contract._query(context,
                                                         partialProofData,
                                                         [
                                                          { dup: { n: 0 } },
@@ -930,8 +872,8 @@ class Contract {
                                                                   pushPath: false,
                                                                   path: [
                                                                          { tag: 'value',
-                                                                           value: { value: _descriptor_5.toValue(1n),
-                                                                                    alignment: _descriptor_5.alignment() } }] } },
+                                                                           value: { value: _descriptor_19.toValue(1n),
+                                                                                    alignment: _descriptor_19.alignment() } }] } },
                                                          { idx: { cached: false,
                                                                   pushPath: false,
                                                                   path: [
@@ -949,24 +891,24 @@ class Contract {
     const recipient_0 = this._left_0(e_0.contributor);
     const sendResult_0 = this._send_0(context,
                                       partialProofData,
-                                      _descriptor_10.fromValue(Contract._query(context,
-                                                                               partialProofData,
-                                                                               [
-                                                                                { dup: { n: 0 } },
-                                                                                { idx: { cached: false,
-                                                                                         pushPath: false,
-                                                                                         path: [
-                                                                                                { tag: 'value',
-                                                                                                  value: { value: _descriptor_5.toValue(2n),
-                                                                                                           alignment: _descriptor_5.alignment() } }] } },
-                                                                                { popeq: { cached: false,
-                                                                                           result: undefined } }]).value),
+                                      _descriptor_8.fromValue(Contract._query(context,
+                                                                              partialProofData,
+                                                                              [
+                                                                               { dup: { n: 0 } },
+                                                                               { idx: { cached: false,
+                                                                                        pushPath: false,
+                                                                                        path: [
+                                                                                               { tag: 'value',
+                                                                                                 value: { value: _descriptor_19.toValue(2n),
+                                                                                                          alignment: _descriptor_19.alignment() } }] } },
+                                                                               { popeq: { cached: false,
+                                                                                          result: undefined } }]).value),
                                       recipient_0,
                                       e_0.amount);
     __compactRuntime.assert(this._equal_6(sendResult_0.sent.value, e_0.amount),
                             'Failed to send release payment');
     if (sendResult_0.change.is_some) {
-      const contractAddress_0 = this._right_0(_descriptor_13.fromValue(Contract._query(context,
+      const contractAddress_0 = this._right_0(_descriptor_11.fromValue(Contract._query(context,
                                                                                        partialProofData,
                                                                                        [
                                                                                         { dup: { n: 2 } },
@@ -974,8 +916,8 @@ class Contract {
                                                                                                  pushPath: false,
                                                                                                  path: [
                                                                                                         { tag: 'value',
-                                                                                                          value: { value: _descriptor_5.toValue(0n),
-                                                                                                                   alignment: _descriptor_5.alignment() } }] } },
+                                                                                                          value: { value: _descriptor_19.toValue(0n),
+                                                                                                                   alignment: _descriptor_19.alignment() } }] } },
                                                                                         { popeq: { cached: true,
                                                                                                    result: undefined } }]).value));
       const tmp_0 = sendResult_0.change.value;
@@ -983,41 +925,41 @@ class Contract {
                                                                                               partialProofData,
                                                                                               [
                                                                                                { push: { storage: false,
-                                                                                                         value: __compactRuntime.StateValue.newCell({ value: _descriptor_5.toValue(2n),
-                                                                                                                                                      alignment: _descriptor_5.alignment() }).encode() } },
+                                                                                                         value: __compactRuntime.StateValue.newCell({ value: _descriptor_19.toValue(2n),
+                                                                                                                                                      alignment: _descriptor_19.alignment() }).encode() } },
                                                                                                { dup: { n: 3 } },
                                                                                                { push: { storage: false,
                                                                                                          value: __compactRuntime.StateValue.newCell(__compactRuntime.coinCommitment(
-                                                                                                                                                      { value: _descriptor_11.toValue(tmp_0),
-                                                                                                                                                        alignment: _descriptor_11.alignment() },
-                                                                                                                                                      { value: _descriptor_14.toValue(contractAddress_0),
-                                                                                                                                                        alignment: _descriptor_14.alignment() }
+                                                                                                                                                      { value: _descriptor_9.toValue(tmp_0),
+                                                                                                                                                        alignment: _descriptor_9.alignment() },
+                                                                                                                                                      { value: _descriptor_12.toValue(contractAddress_0),
+                                                                                                                                                        alignment: _descriptor_12.alignment() }
                                                                                                                                                     )).encode() } },
                                                                                                { idx: { cached: true,
                                                                                                         pushPath: false,
                                                                                                         path: [
                                                                                                                { tag: 'value',
-                                                                                                                 value: { value: _descriptor_5.toValue(1n),
-                                                                                                                          alignment: _descriptor_5.alignment() } },
+                                                                                                                 value: { value: _descriptor_19.toValue(1n),
+                                                                                                                          alignment: _descriptor_19.alignment() } },
                                                                                                                { tag: 'stack' }] } },
                                                                                                { push: { storage: false,
-                                                                                                         value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(tmp_0),
-                                                                                                                                                      alignment: _descriptor_11.alignment() }).encode() } },
+                                                                                                         value: __compactRuntime.StateValue.newCell({ value: _descriptor_9.toValue(tmp_0),
+                                                                                                                                                      alignment: _descriptor_9.alignment() }).encode() } },
                                                                                                { swap: { n: 0 } },
                                                                                                { concat: { cached: true,
                                                                                                            n: 91 } },
                                                                                                { ins: { cached: false,
-                                                                                                        n: 1 } }]) : (() => { throw new __compactRuntime.CompactError(`escrow.compact line 92 char 9: Coin commitment not found. Check the coin has been received (or call 'createZswapOutput')`); })();
+                                                                                                        n: 1 } }]) : (() => { throw new __compactRuntime.CompactError(`escrow.compact line 77 char 9: Coin commitment not found. Check the coin has been received (or call 'createZswapOutput')`); })();
     } else {
       Contract._query(context,
                       partialProofData,
                       [
                        { push: { storage: false,
-                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_5.toValue(2n),
-                                                                              alignment: _descriptor_5.alignment() }).encode() } },
+                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_19.toValue(2n),
+                                                                              alignment: _descriptor_19.alignment() }).encode() } },
                        { push: { storage: true,
-                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_10.toValue({ nonce: new Uint8Array(32), color: new Uint8Array(32), value: 0n, mt_index: 0n }),
-                                                                              alignment: _descriptor_10.alignment() }).encode() } },
+                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue({ nonce: new Uint8Array(32), color: new Uint8Array(32), value: 0n, mt_index: 0n }),
+                                                                              alignment: _descriptor_8.alignment() }).encode() } },
                        { ins: { cached: false, n: 1 } }]);
     }
     const updated_0 = { contributor: e_0.contributor,
@@ -1026,14 +968,9 @@ class Contract {
                         voter1: e_0.voter1,
                         voter2: e_0.voter2,
                         voter3: e_0.voter3,
-                        voter1_set: e_0.voter1_set,
-                        voter2_set: e_0.voter2_set,
-                        voter3_set: e_0.voter3_set,
                         vote1: e_0.vote1,
                         vote2: e_0.vote2,
                         vote3: e_0.vote3,
-                        release_votes: e_0.release_votes,
-                        refund_votes: e_0.refund_votes,
                         state: 1,
                         amount: e_0.amount };
     Contract._query(context,
@@ -1043,20 +980,20 @@ class Contract {
                               pushPath: true,
                               path: [
                                      { tag: 'value',
-                                       value: { value: _descriptor_5.toValue(1n),
-                                                alignment: _descriptor_5.alignment() } }] } },
+                                       value: { value: _descriptor_19.toValue(1n),
+                                                alignment: _descriptor_19.alignment() } }] } },
                      { push: { storage: false,
                                value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(id_0),
                                                                             alignment: _descriptor_0.alignment() }).encode() } },
                      { push: { storage: true,
-                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue(updated_0),
-                                                                            alignment: _descriptor_8.alignment() }).encode() } },
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_6.toValue(updated_0),
+                                                                            alignment: _descriptor_6.alignment() }).encode() } },
                      { ins: { cached: false, n: 1 } },
                      { ins: { cached: true, n: 1 } }]);
     return [];
   }
   _refund_0(context, partialProofData, id_0, caller_0) {
-    const e_0 = _descriptor_8.fromValue(Contract._query(context,
+    const e_0 = _descriptor_6.fromValue(Contract._query(context,
                                                         partialProofData,
                                                         [
                                                          { dup: { n: 0 } },
@@ -1064,8 +1001,8 @@ class Contract {
                                                                   pushPath: false,
                                                                   path: [
                                                                          { tag: 'value',
-                                                                           value: { value: _descriptor_5.toValue(1n),
-                                                                                    alignment: _descriptor_5.alignment() } }] } },
+                                                                           value: { value: _descriptor_19.toValue(1n),
+                                                                                    alignment: _descriptor_19.alignment() } }] } },
                                                          { idx: { cached: false,
                                                                   pushPath: false,
                                                                   path: [
@@ -1080,24 +1017,24 @@ class Contract {
     const recipient_0 = this._left_0(e_0.sender);
     const sendResult_0 = this._send_0(context,
                                       partialProofData,
-                                      _descriptor_10.fromValue(Contract._query(context,
-                                                                               partialProofData,
-                                                                               [
-                                                                                { dup: { n: 0 } },
-                                                                                { idx: { cached: false,
-                                                                                         pushPath: false,
-                                                                                         path: [
-                                                                                                { tag: 'value',
-                                                                                                  value: { value: _descriptor_5.toValue(2n),
-                                                                                                           alignment: _descriptor_5.alignment() } }] } },
-                                                                                { popeq: { cached: false,
-                                                                                           result: undefined } }]).value),
+                                      _descriptor_8.fromValue(Contract._query(context,
+                                                                              partialProofData,
+                                                                              [
+                                                                               { dup: { n: 0 } },
+                                                                               { idx: { cached: false,
+                                                                                        pushPath: false,
+                                                                                        path: [
+                                                                                               { tag: 'value',
+                                                                                                 value: { value: _descriptor_19.toValue(2n),
+                                                                                                          alignment: _descriptor_19.alignment() } }] } },
+                                                                               { popeq: { cached: false,
+                                                                                          result: undefined } }]).value),
                                       recipient_0,
                                       e_0.amount);
     __compactRuntime.assert(this._equal_8(sendResult_0.sent.value, e_0.amount),
                             'Failed to send refund');
     if (sendResult_0.change.is_some) {
-      const contractAddress_0 = this._right_0(_descriptor_13.fromValue(Contract._query(context,
+      const contractAddress_0 = this._right_0(_descriptor_11.fromValue(Contract._query(context,
                                                                                        partialProofData,
                                                                                        [
                                                                                         { dup: { n: 2 } },
@@ -1105,8 +1042,8 @@ class Contract {
                                                                                                  pushPath: false,
                                                                                                  path: [
                                                                                                         { tag: 'value',
-                                                                                                          value: { value: _descriptor_5.toValue(0n),
-                                                                                                                   alignment: _descriptor_5.alignment() } }] } },
+                                                                                                          value: { value: _descriptor_19.toValue(0n),
+                                                                                                                   alignment: _descriptor_19.alignment() } }] } },
                                                                                         { popeq: { cached: true,
                                                                                                    result: undefined } }]).value));
       const tmp_0 = sendResult_0.change.value;
@@ -1114,41 +1051,41 @@ class Contract {
                                                                                               partialProofData,
                                                                                               [
                                                                                                { push: { storage: false,
-                                                                                                         value: __compactRuntime.StateValue.newCell({ value: _descriptor_5.toValue(2n),
-                                                                                                                                                      alignment: _descriptor_5.alignment() }).encode() } },
+                                                                                                         value: __compactRuntime.StateValue.newCell({ value: _descriptor_19.toValue(2n),
+                                                                                                                                                      alignment: _descriptor_19.alignment() }).encode() } },
                                                                                                { dup: { n: 3 } },
                                                                                                { push: { storage: false,
                                                                                                          value: __compactRuntime.StateValue.newCell(__compactRuntime.coinCommitment(
-                                                                                                                                                      { value: _descriptor_11.toValue(tmp_0),
-                                                                                                                                                        alignment: _descriptor_11.alignment() },
-                                                                                                                                                      { value: _descriptor_14.toValue(contractAddress_0),
-                                                                                                                                                        alignment: _descriptor_14.alignment() }
+                                                                                                                                                      { value: _descriptor_9.toValue(tmp_0),
+                                                                                                                                                        alignment: _descriptor_9.alignment() },
+                                                                                                                                                      { value: _descriptor_12.toValue(contractAddress_0),
+                                                                                                                                                        alignment: _descriptor_12.alignment() }
                                                                                                                                                     )).encode() } },
                                                                                                { idx: { cached: true,
                                                                                                         pushPath: false,
                                                                                                         path: [
                                                                                                                { tag: 'value',
-                                                                                                                 value: { value: _descriptor_5.toValue(1n),
-                                                                                                                          alignment: _descriptor_5.alignment() } },
+                                                                                                                 value: { value: _descriptor_19.toValue(1n),
+                                                                                                                          alignment: _descriptor_19.alignment() } },
                                                                                                                { tag: 'stack' }] } },
                                                                                                { push: { storage: false,
-                                                                                                         value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(tmp_0),
-                                                                                                                                                      alignment: _descriptor_11.alignment() }).encode() } },
+                                                                                                         value: __compactRuntime.StateValue.newCell({ value: _descriptor_9.toValue(tmp_0),
+                                                                                                                                                      alignment: _descriptor_9.alignment() }).encode() } },
                                                                                                { swap: { n: 0 } },
                                                                                                { concat: { cached: true,
                                                                                                            n: 91 } },
                                                                                                { ins: { cached: false,
-                                                                                                        n: 1 } }]) : (() => { throw new __compactRuntime.CompactError(`escrow.compact line 131 char 9: Coin commitment not found. Check the coin has been received (or call 'createZswapOutput')`); })();
+                                                                                                        n: 1 } }]) : (() => { throw new __compactRuntime.CompactError(`escrow.compact line 109 char 9: Coin commitment not found. Check the coin has been received (or call 'createZswapOutput')`); })();
     } else {
       Contract._query(context,
                       partialProofData,
                       [
                        { push: { storage: false,
-                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_5.toValue(2n),
-                                                                              alignment: _descriptor_5.alignment() }).encode() } },
+                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_19.toValue(2n),
+                                                                              alignment: _descriptor_19.alignment() }).encode() } },
                        { push: { storage: true,
-                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_10.toValue({ nonce: new Uint8Array(32), color: new Uint8Array(32), value: 0n, mt_index: 0n }),
-                                                                              alignment: _descriptor_10.alignment() }).encode() } },
+                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue({ nonce: new Uint8Array(32), color: new Uint8Array(32), value: 0n, mt_index: 0n }),
+                                                                              alignment: _descriptor_8.alignment() }).encode() } },
                        { ins: { cached: false, n: 1 } }]);
     }
     const updated_0 = { contributor: e_0.contributor,
@@ -1157,14 +1094,9 @@ class Contract {
                         voter1: e_0.voter1,
                         voter2: e_0.voter2,
                         voter3: e_0.voter3,
-                        voter1_set: e_0.voter1_set,
-                        voter2_set: e_0.voter2_set,
-                        voter3_set: e_0.voter3_set,
                         vote1: e_0.vote1,
                         vote2: e_0.vote2,
                         vote3: e_0.vote3,
-                        release_votes: e_0.release_votes,
-                        refund_votes: e_0.refund_votes,
                         state: 2,
                         amount: e_0.amount };
     Contract._query(context,
@@ -1174,20 +1106,20 @@ class Contract {
                               pushPath: true,
                               path: [
                                      { tag: 'value',
-                                       value: { value: _descriptor_5.toValue(1n),
-                                                alignment: _descriptor_5.alignment() } }] } },
+                                       value: { value: _descriptor_19.toValue(1n),
+                                                alignment: _descriptor_19.alignment() } }] } },
                      { push: { storage: false,
                                value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(id_0),
                                                                             alignment: _descriptor_0.alignment() }).encode() } },
                      { push: { storage: true,
-                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue(updated_0),
-                                                                            alignment: _descriptor_8.alignment() }).encode() } },
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_6.toValue(updated_0),
+                                                                            alignment: _descriptor_6.alignment() }).encode() } },
                      { ins: { cached: false, n: 1 } },
                      { ins: { cached: true, n: 1 } }]);
     return [];
   }
   _vote_0(context, partialProofData, id_0, voter_0, vote_choice_0) {
-    const e_0 = _descriptor_8.fromValue(Contract._query(context,
+    const e_0 = _descriptor_6.fromValue(Contract._query(context,
                                                         partialProofData,
                                                         [
                                                          { dup: { n: 0 } },
@@ -1195,8 +1127,8 @@ class Contract {
                                                                   pushPath: false,
                                                                   path: [
                                                                          { tag: 'value',
-                                                                           value: { value: _descriptor_5.toValue(1n),
-                                                                                    alignment: _descriptor_5.alignment() } }] } },
+                                                                           value: { value: _descriptor_19.toValue(1n),
+                                                                                    alignment: _descriptor_19.alignment() } }] } },
                                                          { idx: { cached: false,
                                                                   pushPath: false,
                                                                   path: [
@@ -1213,378 +1145,84 @@ class Contract {
                             !this._equal_10(v_0, e_0.sender),
                             'Voter must differ from sender and contributor');
     __compactRuntime.assert(choice_0 !== 0, 'Vote must be release or refund');
-    if (this._equal_11(e_0.voter1_set, 1n) && this._equal_12(e_0.voter1, v_0)) {
-      __compactRuntime.assert(e_0.vote1 === 0, 'Voter already voted');
-      const updated_0 = { contributor: e_0.contributor,
-                          sender: e_0.sender,
-                          admin: e_0.admin,
-                          voter1: e_0.voter1,
-                          voter2: e_0.voter2,
-                          voter3: e_0.voter3,
-                          voter1_set: e_0.voter1_set,
-                          voter2_set: e_0.voter2_set,
-                          voter3_set: e_0.voter3_set,
-                          vote1: choice_0,
-                          vote2: e_0.vote2,
-                          vote3: e_0.vote3,
-                          release_votes:
-                            choice_0 === 1 ?
-                            ((t1) => {
-                              if (t1 > 255n) {
-                                throw new __compactRuntime.CompactError('escrow.compact line 184 char 60: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                              }
-                              return t1;
-                            })(e_0.release_votes + 1n)
-                            :
-                            e_0.release_votes,
-                          refund_votes:
-                            choice_0 === 2 ?
-                            ((t1) => {
-                              if (t1 > 255n) {
-                                throw new __compactRuntime.CompactError('escrow.compact line 185 char 58: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                              }
-                              return t1;
-                            })(e_0.refund_votes + 1n)
-                            :
-                            e_0.refund_votes,
-                          state: e_0.state,
-                          amount: e_0.amount };
-      Contract._query(context,
-                      partialProofData,
-                      [
-                       { idx: { cached: false,
-                                pushPath: true,
-                                path: [
-                                       { tag: 'value',
-                                         value: { value: _descriptor_5.toValue(1n),
-                                                  alignment: _descriptor_5.alignment() } }] } },
-                       { push: { storage: false,
-                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(id_0),
-                                                                              alignment: _descriptor_0.alignment() }).encode() } },
-                       { push: { storage: true,
-                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue(updated_0),
-                                                                              alignment: _descriptor_8.alignment() }).encode() } },
-                       { ins: { cached: false, n: 1 } },
-                       { ins: { cached: true, n: 1 } }]);
-      return [];
-    } else {
-      if (this._equal_13(e_0.voter2_set, 1n) && this._equal_14(e_0.voter2, v_0))
-      {
-        __compactRuntime.assert(e_0.vote2 === 0, 'Voter already voted');
-        const updated_1 = { contributor: e_0.contributor,
-                            sender: e_0.sender,
-                            admin: e_0.admin,
-                            voter1: e_0.voter1,
-                            voter2: e_0.voter2,
-                            voter3: e_0.voter3,
-                            voter1_set: e_0.voter1_set,
-                            voter2_set: e_0.voter2_set,
-                            voter3_set: e_0.voter3_set,
-                            vote1: e_0.vote1,
-                            vote2: choice_0,
-                            vote3: e_0.vote3,
-                            release_votes:
-                              choice_0 === 1 ?
-                              ((t1) => {
-                                if (t1 > 255n) {
-                                  throw new __compactRuntime.CompactError('escrow.compact line 208 char 60: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                                }
-                                return t1;
-                              })(e_0.release_votes + 1n)
-                              :
-                              e_0.release_votes,
-                            refund_votes:
-                              choice_0 === 2 ?
-                              ((t1) => {
-                                if (t1 > 255n) {
-                                  throw new __compactRuntime.CompactError('escrow.compact line 209 char 58: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                                }
-                                return t1;
-                              })(e_0.refund_votes + 1n)
-                              :
-                              e_0.refund_votes,
-                            state: e_0.state,
-                            amount: e_0.amount };
-        Contract._query(context,
-                        partialProofData,
-                        [
-                         { idx: { cached: false,
-                                  pushPath: true,
-                                  path: [
-                                         { tag: 'value',
-                                           value: { value: _descriptor_5.toValue(1n),
-                                                    alignment: _descriptor_5.alignment() } }] } },
-                         { push: { storage: false,
-                                   value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(id_0),
-                                                                                alignment: _descriptor_0.alignment() }).encode() } },
-                         { push: { storage: true,
-                                   value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue(updated_1),
-                                                                                alignment: _descriptor_8.alignment() }).encode() } },
-                         { ins: { cached: false, n: 1 } },
-                         { ins: { cached: true, n: 1 } }]);
-        return [];
-      } else {
-        if (this._equal_15(e_0.voter3_set, 1n)
-            &&
-            this._equal_16(e_0.voter3, v_0))
-        {
-          __compactRuntime.assert(e_0.vote3 === 0, 'Voter already voted');
-          const updated_2 = { contributor: e_0.contributor,
-                              sender: e_0.sender,
-                              admin: e_0.admin,
-                              voter1: e_0.voter1,
-                              voter2: e_0.voter2,
-                              voter3: e_0.voter3,
-                              voter1_set: e_0.voter1_set,
-                              voter2_set: e_0.voter2_set,
-                              voter3_set: e_0.voter3_set,
-                              vote1: e_0.vote1,
-                              vote2: e_0.vote2,
-                              vote3: choice_0,
-                              release_votes:
-                                choice_0 === 1 ?
-                                ((t1) => {
+    __compactRuntime.assert(!(this._equal_11(e_0.voter1, v_0) && e_0.vote1 !== 0),
+                            'Voter already voted');
+    __compactRuntime.assert(!(this._equal_12(e_0.voter2, v_0) && e_0.vote2 !== 0),
+                            'Voter already voted');
+    __compactRuntime.assert(!(this._equal_13(e_0.voter3, v_0) && e_0.vote3 !== 0),
+                            'Voter already voted');
+    const voteCount_0 = (e_0.vote1 === 0 ? 0n : 1n)
+                        +
+                        (e_0.vote2 === 0 ? 0n : 1n)
+                        +
+                        (e_0.vote3 === 0 ? 0n : 1n);
+    __compactRuntime.assert(voteCount_0 < 3n, 'All vote slots used');
+    const vote1_0 = e_0.vote1 === 0 ? choice_0 : e_0.vote1;
+    const vote2_0 = e_0.vote1 !== 0 && e_0.vote2 === 0 ? choice_0 : e_0.vote2;
+    const vote3_0 = e_0.vote1 !== 0 && e_0.vote2 !== 0 && e_0.vote3 === 0 ?
+                    choice_0 :
+                    e_0.vote3;
+    const voter1_0 = e_0.vote1 === 0 ? v_0 : e_0.voter1;
+    const voter2_0 = e_0.vote1 !== 0 && e_0.vote2 === 0 ? v_0 : e_0.voter2;
+    const voter3_0 = e_0.vote1 !== 0 && e_0.vote2 !== 0 && e_0.vote3 === 0 ?
+                     v_0 :
+                     e_0.voter3;
+    const releaseVotesTotal_0 = ((t1) => {
                                   if (t1 > 255n) {
-                                    throw new __compactRuntime.CompactError('escrow.compact line 232 char 60: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
+                                    throw new __compactRuntime.CompactError('escrow.compact line 158 char 31: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
                                   }
                                   return t1;
-                                })(e_0.release_votes + 1n)
-                                :
-                                e_0.release_votes,
-                              refund_votes:
-                                choice_0 === 2 ?
-                                ((t1) => {
-                                  if (t1 > 255n) {
-                                    throw new __compactRuntime.CompactError('escrow.compact line 233 char 58: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                                  }
-                                  return t1;
-                                })(e_0.refund_votes + 1n)
-                                :
-                                e_0.refund_votes,
-                              state: e_0.state,
-                              amount: e_0.amount };
-          Contract._query(context,
-                          partialProofData,
-                          [
-                           { idx: { cached: false,
-                                    pushPath: true,
-                                    path: [
-                                           { tag: 'value',
-                                             value: { value: _descriptor_5.toValue(1n),
-                                                      alignment: _descriptor_5.alignment() } }] } },
-                           { push: { storage: false,
-                                     value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(id_0),
-                                                                                  alignment: _descriptor_0.alignment() }).encode() } },
-                           { push: { storage: true,
-                                     value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue(updated_2),
-                                                                                  alignment: _descriptor_8.alignment() }).encode() } },
-                           { ins: { cached: false, n: 1 } },
-                           { ins: { cached: true, n: 1 } }]);
-          return [];
-        } else {
-          if (this._equal_17(e_0.voter1_set, 0n)) {
-            const updated_3 = { contributor: e_0.contributor,
-                                sender: e_0.sender,
-                                admin: e_0.admin,
-                                voter1: v_0,
-                                voter2: e_0.voter2,
-                                voter3: e_0.voter3,
-                                voter1_set: 1n,
-                                voter2_set: e_0.voter2_set,
-                                voter3_set: e_0.voter3_set,
-                                vote1: choice_0,
-                                vote2: e_0.vote2,
-                                vote3: e_0.vote3,
-                                release_votes:
-                                  choice_0 === 1 ?
-                                  ((t1) => {
-                                    if (t1 > 255n) {
-                                      throw new __compactRuntime.CompactError('escrow.compact line 256 char 60: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                                    }
-                                    return t1;
-                                  })(e_0.release_votes + 1n)
-                                  :
-                                  e_0.release_votes,
-                                refund_votes:
-                                  choice_0 === 2 ?
-                                  ((t1) => {
-                                    if (t1 > 255n) {
-                                      throw new __compactRuntime.CompactError('escrow.compact line 257 char 58: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                                    }
-                                    return t1;
-                                  })(e_0.refund_votes + 1n)
-                                  :
-                                  e_0.refund_votes,
-                                state: e_0.state,
-                                amount: e_0.amount };
-            Contract._query(context,
-                            partialProofData,
-                            [
-                             { idx: { cached: false,
-                                      pushPath: true,
-                                      path: [
-                                             { tag: 'value',
-                                               value: { value: _descriptor_5.toValue(1n),
-                                                        alignment: _descriptor_5.alignment() } }] } },
-                             { push: { storage: false,
-                                       value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(id_0),
-                                                                                    alignment: _descriptor_0.alignment() }).encode() } },
-                             { push: { storage: true,
-                                       value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue(updated_3),
-                                                                                    alignment: _descriptor_8.alignment() }).encode() } },
-                             { ins: { cached: false, n: 1 } },
-                             { ins: { cached: true, n: 1 } }]);
-            return [];
-          } else {
-            if (this._equal_18(e_0.voter2_set, 0n)) {
-              const updated_4 = { contributor: e_0.contributor,
-                                  sender: e_0.sender,
-                                  admin: e_0.admin,
-                                  voter1: e_0.voter1,
-                                  voter2: v_0,
-                                  voter3: e_0.voter3,
-                                  voter1_set: e_0.voter1_set,
-                                  voter2_set: 1n,
-                                  voter3_set: e_0.voter3_set,
-                                  vote1: e_0.vote1,
-                                  vote2: choice_0,
-                                  vote3: e_0.vote3,
-                                  release_votes:
-                                    choice_0 === 1 ?
-                                    ((t1) => {
-                                      if (t1 > 255n) {
-                                        throw new __compactRuntime.CompactError('escrow.compact line 279 char 60: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                                      }
-                                      return t1;
-                                    })(e_0.release_votes + 1n)
-                                    :
-                                    e_0.release_votes,
-                                  refund_votes:
-                                    choice_0 === 2 ?
-                                    ((t1) => {
-                                      if (t1 > 255n) {
-                                        throw new __compactRuntime.CompactError('escrow.compact line 280 char 58: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                                      }
-                                      return t1;
-                                    })(e_0.refund_votes + 1n)
-                                    :
-                                    e_0.refund_votes,
-                                  state: e_0.state,
-                                  amount: e_0.amount };
-              Contract._query(context,
-                              partialProofData,
-                              [
-                               { idx: { cached: false,
-                                        pushPath: true,
-                                        path: [
-                                               { tag: 'value',
-                                                 value: { value: _descriptor_5.toValue(1n),
-                                                          alignment: _descriptor_5.alignment() } }] } },
-                               { push: { storage: false,
-                                         value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(id_0),
-                                                                                      alignment: _descriptor_0.alignment() }).encode() } },
-                               { push: { storage: true,
-                                         value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue(updated_4),
-                                                                                      alignment: _descriptor_8.alignment() }).encode() } },
-                               { ins: { cached: false, n: 1 } },
-                               { ins: { cached: true, n: 1 } }]);
-              return [];
-            } else {
-              if (this._equal_19(e_0.voter3_set, 0n)) {
-                const updated_5 = { contributor: e_0.contributor,
-                                    sender: e_0.sender,
-                                    admin: e_0.admin,
-                                    voter1: e_0.voter1,
-                                    voter2: e_0.voter2,
-                                    voter3: v_0,
-                                    voter1_set: e_0.voter1_set,
-                                    voter2_set: e_0.voter2_set,
-                                    voter3_set: 1n,
-                                    vote1: e_0.vote1,
-                                    vote2: e_0.vote2,
-                                    vote3: choice_0,
-                                    release_votes:
-                                      choice_0 === 1 ?
-                                      ((t1) => {
-                                        if (t1 > 255n) {
-                                          throw new __compactRuntime.CompactError('escrow.compact line 302 char 60: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                                        }
-                                        return t1;
-                                      })(e_0.release_votes + 1n)
-                                      :
-                                      e_0.release_votes,
-                                    refund_votes:
-                                      choice_0 === 2 ?
-                                      ((t1) => {
-                                        if (t1 > 255n) {
-                                          throw new __compactRuntime.CompactError('escrow.compact line 303 char 58: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
-                                        }
-                                        return t1;
-                                      })(e_0.refund_votes + 1n)
-                                      :
-                                      e_0.refund_votes,
-                                    state: e_0.state,
-                                    amount: e_0.amount };
-                Contract._query(context,
-                                partialProofData,
-                                [
-                                 { idx: { cached: false,
-                                          pushPath: true,
-                                          path: [
-                                                 { tag: 'value',
-                                                   value: { value: _descriptor_5.toValue(1n),
-                                                            alignment: _descriptor_5.alignment() } }] } },
-                                 { push: { storage: false,
-                                           value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(id_0),
-                                                                                        alignment: _descriptor_0.alignment() }).encode() } },
-                                 { push: { storage: true,
-                                           value: __compactRuntime.StateValue.newCell({ value: _descriptor_8.toValue(updated_5),
-                                                                                        alignment: _descriptor_8.alignment() }).encode() } },
-                                 { ins: { cached: false, n: 1 } },
-                                 { ins: { cached: true, n: 1 } }]);
-                return [];
-              } else {
-                __compactRuntime.assert(false, 'All vote slots used');
-                return [];
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-  _dispute_0(context, partialProofData, id_0, admin_0) {
-    const e_0 = _descriptor_8.fromValue(Contract._query(context,
-                                                        partialProofData,
-                                                        [
-                                                         { dup: { n: 0 } },
-                                                         { idx: { cached: false,
-                                                                  pushPath: false,
-                                                                  path: [
-                                                                         { tag: 'value',
-                                                                           value: { value: _descriptor_5.toValue(1n),
-                                                                                    alignment: _descriptor_5.alignment() } }] } },
-                                                         { idx: { cached: false,
-                                                                  pushPath: false,
-                                                                  path: [
-                                                                         { tag: 'value',
-                                                                           value: { value: _descriptor_0.toValue(id_0),
-                                                                                    alignment: _descriptor_0.alignment() } }] } },
-                                                         { popeq: { cached: false,
-                                                                    result: undefined } }]).value);
-    __compactRuntime.assert(e_0.state === 0, 'Escrow not active');
-    __compactRuntime.assert(this._equal_20(admin_0, e_0.admin),
-                            'Only admin can dispute');
-    if (e_0.release_votes >= 2n) {
-      this._release_0(context, partialProofData, id_0, e_0.admin); return [];
+                                })((vote1_0 === 1 ? 1n : 0n)
+                                   +
+                                   (vote2_0 === 1 ? 1n : 0n)
+                                   +
+                                   (vote3_0 === 1 ? 1n : 0n));
+    const refundVotesTotal_0 = ((t1) => {
+                                 if (t1 > 255n) {
+                                   throw new __compactRuntime.CompactError('escrow.compact line 161 char 30: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 255');
+                                 }
+                                 return t1;
+                               })((vote1_0 === 2 ? 1n : 0n)
+                                  +
+                                  (vote2_0 === 2 ? 1n : 0n)
+                                  +
+                                  (vote3_0 === 2 ? 1n : 0n));
+    const updated_0 = { contributor: e_0.contributor,
+                        sender: e_0.sender,
+                        admin: e_0.admin,
+                        voter1: voter1_0,
+                        voter2: voter2_0,
+                        voter3: voter3_0,
+                        vote1: vote1_0,
+                        vote2: vote2_0,
+                        vote3: vote3_0,
+                        state: e_0.state,
+                        amount: e_0.amount };
+    Contract._query(context,
+                    partialProofData,
+                    [
+                     { idx: { cached: false,
+                              pushPath: true,
+                              path: [
+                                     { tag: 'value',
+                                       value: { value: _descriptor_19.toValue(1n),
+                                                alignment: _descriptor_19.alignment() } }] } },
+                     { push: { storage: false,
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(id_0),
+                                                                            alignment: _descriptor_0.alignment() }).encode() } },
+                     { push: { storage: true,
+                               value: __compactRuntime.StateValue.newCell({ value: _descriptor_6.toValue(updated_0),
+                                                                            alignment: _descriptor_6.alignment() }).encode() } },
+                     { ins: { cached: false, n: 1 } },
+                     { ins: { cached: true, n: 1 } }]);
+    if (releaseVotesTotal_0 >= 2n) {
+      this._release_0(context, partialProofData, id_0, e_0.admin);
     } else {
-      if (e_0.refund_votes >= 2n) {
-        this._refund_0(context, partialProofData, id_0, e_0.admin); return [];
-      } else {
-        __compactRuntime.assert(false, 'No majority to resolve dispute');
-        return [];
+      if (refundVotesTotal_0 >= 2n) {
+        this._refund_0(context, partialProofData, id_0, e_0.admin);
       }
     }
+    return [];
   }
   _equal_0(x0, y0) {
     if (x0 !== y0) { return false; }
@@ -1663,7 +1301,11 @@ class Contract {
     return true;
   }
   _equal_11(x0, y0) {
-    if (x0 !== y0) { return false; }
+    {
+      let x1 = x0.bytes;
+      let y1 = y0.bytes;
+      if (!x1.every((x, i) => y1[i] === x)) { return false; }
+    }
     return true;
   }
   _equal_12(x0, y0) {
@@ -1675,42 +1317,6 @@ class Contract {
     return true;
   }
   _equal_13(x0, y0) {
-    if (x0 !== y0) { return false; }
-    return true;
-  }
-  _equal_14(x0, y0) {
-    {
-      let x1 = x0.bytes;
-      let y1 = y0.bytes;
-      if (!x1.every((x, i) => y1[i] === x)) { return false; }
-    }
-    return true;
-  }
-  _equal_15(x0, y0) {
-    if (x0 !== y0) { return false; }
-    return true;
-  }
-  _equal_16(x0, y0) {
-    {
-      let x1 = x0.bytes;
-      let y1 = y0.bytes;
-      if (!x1.every((x, i) => y1[i] === x)) { return false; }
-    }
-    return true;
-  }
-  _equal_17(x0, y0) {
-    if (x0 !== y0) { return false; }
-    return true;
-  }
-  _equal_18(x0, y0) {
-    if (x0 !== y0) { return false; }
-    return true;
-  }
-  _equal_19(x0, y0) {
-    if (x0 !== y0) { return false; }
-    return true;
-  }
-  _equal_20(x0, y0) {
     {
       let x1 = x0.bytes;
       let y1 = y0.bytes;
@@ -1766,8 +1372,8 @@ function ledger(state) {
                                                                pushPath: false,
                                                                path: [
                                                                       { tag: 'value',
-                                                                        value: { value: _descriptor_5.toValue(0n),
-                                                                                 alignment: _descriptor_5.alignment() } }] } },
+                                                                        value: { value: _descriptor_19.toValue(0n),
+                                                                                 alignment: _descriptor_19.alignment() } }] } },
                                                       { popeq: { cached: false,
                                                                  result: undefined } }]).value);
     },
@@ -1776,7 +1382,7 @@ function ledger(state) {
         if (args_0.length !== 0) {
           throw new __compactRuntime.CompactError(`isEmpty: expected 0 arguments, received ${args_0.length}`);
         }
-        return _descriptor_12.fromValue(Contract._query(context,
+        return _descriptor_10.fromValue(Contract._query(context,
                                                         partialProofData,
                                                         [
                                                          { dup: { n: 0 } },
@@ -1784,12 +1390,12 @@ function ledger(state) {
                                                                   pushPath: false,
                                                                   path: [
                                                                          { tag: 'value',
-                                                                           value: { value: _descriptor_5.toValue(1n),
-                                                                                    alignment: _descriptor_5.alignment() } }] } },
+                                                                           value: { value: _descriptor_19.toValue(1n),
+                                                                                    alignment: _descriptor_19.alignment() } }] } },
                                                          'size',
                                                          { push: { storage: false,
-                                                                   value: __compactRuntime.StateValue.newCell({ value: _descriptor_9.toValue(0n),
-                                                                                                                alignment: _descriptor_9.alignment() }).encode() } },
+                                                                   value: __compactRuntime.StateValue.newCell({ value: _descriptor_7.toValue(0n),
+                                                                                                                alignment: _descriptor_7.alignment() }).encode() } },
                                                          'eq',
                                                          { popeq: { cached: true,
                                                                     result: undefined } }]).value);
@@ -1798,7 +1404,7 @@ function ledger(state) {
         if (args_0.length !== 0) {
           throw new __compactRuntime.CompactError(`size: expected 0 arguments, received ${args_0.length}`);
         }
-        return _descriptor_9.fromValue(Contract._query(context,
+        return _descriptor_7.fromValue(Contract._query(context,
                                                        partialProofData,
                                                        [
                                                         { dup: { n: 0 } },
@@ -1806,8 +1412,8 @@ function ledger(state) {
                                                                  pushPath: false,
                                                                  path: [
                                                                         { tag: 'value',
-                                                                          value: { value: _descriptor_5.toValue(1n),
-                                                                                   alignment: _descriptor_5.alignment() } }] } },
+                                                                          value: { value: _descriptor_19.toValue(1n),
+                                                                                   alignment: _descriptor_19.alignment() } }] } },
                                                         'size',
                                                         { popeq: { cached: true,
                                                                    result: undefined } }]).value);
@@ -1820,11 +1426,11 @@ function ledger(state) {
         if (!(typeof(key_0) === 'bigint' && key_0 >= 0n && key_0 <= 4294967295n)) {
           __compactRuntime.type_error('member',
                                       'argument 1',
-                                      'escrow.compact line 27 char 1',
+                                      'escrow.compact line 22 char 1',
                                       'Uint<0..4294967295>',
                                       key_0)
         }
-        return _descriptor_12.fromValue(Contract._query(context,
+        return _descriptor_10.fromValue(Contract._query(context,
                                                         partialProofData,
                                                         [
                                                          { dup: { n: 0 } },
@@ -1832,8 +1438,8 @@ function ledger(state) {
                                                                   pushPath: false,
                                                                   path: [
                                                                          { tag: 'value',
-                                                                           value: { value: _descriptor_5.toValue(1n),
-                                                                                    alignment: _descriptor_5.alignment() } }] } },
+                                                                           value: { value: _descriptor_19.toValue(1n),
+                                                                                    alignment: _descriptor_19.alignment() } }] } },
                                                          { push: { storage: false,
                                                                    value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(key_0),
                                                                                                                 alignment: _descriptor_0.alignment() }).encode() } },
@@ -1849,11 +1455,11 @@ function ledger(state) {
         if (!(typeof(key_0) === 'bigint' && key_0 >= 0n && key_0 <= 4294967295n)) {
           __compactRuntime.type_error('lookup',
                                       'argument 1',
-                                      'escrow.compact line 27 char 1',
+                                      'escrow.compact line 22 char 1',
                                       'Uint<0..4294967295>',
                                       key_0)
         }
-        return _descriptor_8.fromValue(Contract._query(context,
+        return _descriptor_6.fromValue(Contract._query(context,
                                                        partialProofData,
                                                        [
                                                         { dup: { n: 0 } },
@@ -1861,8 +1467,8 @@ function ledger(state) {
                                                                  pushPath: false,
                                                                  path: [
                                                                         { tag: 'value',
-                                                                          value: { value: _descriptor_5.toValue(1n),
-                                                                                   alignment: _descriptor_5.alignment() } }] } },
+                                                                          value: { value: _descriptor_19.toValue(1n),
+                                                                                   alignment: _descriptor_19.alignment() } }] } },
                                                         { idx: { cached: false,
                                                                  pushPath: false,
                                                                  path: [
@@ -1877,22 +1483,22 @@ function ledger(state) {
           throw new __compactRuntime.CompactError(`iter: expected 0 arguments, received ${args_0.length}`);
         }
         const self_0 = state.asArray()[1];
-        return self_0.asMap().keys().map(  (key) => {    const value = self_0.asMap().get(key).asCell();    return [      _descriptor_0.fromValue(key.value),      _descriptor_8.fromValue(value.value)    ];  })[Symbol.iterator]();
+        return self_0.asMap().keys().map(  (key) => {    const value = self_0.asMap().get(key).asCell();    return [      _descriptor_0.fromValue(key.value),      _descriptor_6.fromValue(value.value)    ];  })[Symbol.iterator]();
       }
     },
     get treasury() {
-      return _descriptor_10.fromValue(Contract._query(context,
-                                                      partialProofData,
-                                                      [
-                                                       { dup: { n: 0 } },
-                                                       { idx: { cached: false,
-                                                                pushPath: false,
-                                                                path: [
-                                                                       { tag: 'value',
-                                                                         value: { value: _descriptor_5.toValue(2n),
-                                                                                  alignment: _descriptor_5.alignment() } }] } },
-                                                       { popeq: { cached: false,
-                                                                  result: undefined } }]).value);
+      return _descriptor_8.fromValue(Contract._query(context,
+                                                     partialProofData,
+                                                     [
+                                                      { dup: { n: 0 } },
+                                                      { idx: { cached: false,
+                                                               pushPath: false,
+                                                               path: [
+                                                                      { tag: 'value',
+                                                                        value: { value: _descriptor_19.toValue(2n),
+                                                                                 alignment: _descriptor_19.alignment() } }] } },
+                                                      { popeq: { cached: false,
+                                                                 result: undefined } }]).value);
     }
   };
 }

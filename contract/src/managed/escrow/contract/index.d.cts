@@ -19,9 +19,6 @@ export type ImpureCircuits<T> = {
        id_0: bigint,
        voter_0: { bytes: Uint8Array },
        vote_choice_0: number): __compactRuntime.CircuitResults<T, []>;
-  dispute(context: __compactRuntime.CircuitContext<T>,
-          id_0: bigint,
-          admin_0: { bytes: Uint8Array }): __compactRuntime.CircuitResults<T, []>;
 }
 
 export type PureCircuits = {
@@ -43,9 +40,6 @@ export type Circuits<T> = {
        id_0: bigint,
        voter_0: { bytes: Uint8Array },
        vote_choice_0: number): __compactRuntime.CircuitResults<T, []>;
-  dispute(context: __compactRuntime.CircuitContext<T>,
-          id_0: bigint,
-          admin_0: { bytes: Uint8Array }): __compactRuntime.CircuitResults<T, []>;
 }
 
 export type Ledger = {
@@ -60,14 +54,9 @@ export type Ledger = {
                              voter1: { bytes: Uint8Array },
                              voter2: { bytes: Uint8Array },
                              voter3: { bytes: Uint8Array },
-                             voter1_set: bigint,
-                             voter2_set: bigint,
-                             voter3_set: bigint,
                              vote1: number,
                              vote2: number,
                              vote3: number,
-                             release_votes: bigint,
-                             refund_votes: bigint,
                              state: number,
                              amount: bigint
                            };
@@ -77,14 +66,9 @@ export type Ledger = {
   voter1: { bytes: Uint8Array },
   voter2: { bytes: Uint8Array },
   voter3: { bytes: Uint8Array },
-  voter1_set: bigint,
-  voter2_set: bigint,
-  voter3_set: bigint,
   vote1: number,
   vote2: number,
   vote3: number,
-  release_votes: bigint,
-  refund_votes: bigint,
   state: number,
   amount: bigint
 }]>

@@ -201,40 +201,6 @@
         "types": [
         ]
       }
-    },
-    {
-      "name": "dispute",
-      "pure": false,
-      "arguments": [
-        {
-          "name": "id",
-          "type": {
-            "type-name": "Uint",
-            "maxval": 4294967295
-          }
-        },
-        {
-          "name": "admin",
-          "type": {
-            "type-name": "Struct",
-            "name": "ZswapCoinPublicKey",
-            "elements": [
-              {
-                "name": "bytes",
-                "type": {
-                  "type-name": "Bytes",
-                  "length": 32
-                }
-              }
-            ]
-          }
-        }
-      ],
-      "result-type": {
-        "type-name": "Tuple",
-        "types": [
-        ]
-      }
     }
   ],
   "witnesses": [

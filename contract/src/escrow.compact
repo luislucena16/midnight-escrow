@@ -11,14 +11,9 @@ struct Escrow {
     voter1: ZswapCoinPublicKey,
     voter2: ZswapCoinPublicKey,
     voter3: ZswapCoinPublicKey,
-    voter1_set: Uint<1>,
-    voter2_set: Uint<1>,
-    voter3_set: Uint<1>,
     vote1: ESCROW_VOTE,
     vote2: ESCROW_VOTE,
     vote3: ESCROW_VOTE,
-    release_votes: Uint<8>,
-    refund_votes: Uint<8>,
     state: ESCROW_STATE,
     amount: Uint<128>,
 }
@@ -37,37 +32,29 @@ export circuit create(
     admin: ZswapCoinPublicKey,
     coin: CoinInfo
 ): Uint<32> {
-    // Basic distinctness checks
     assert(disclose(contributor) != disclose(sender), "Contributor and sender must differ");
     assert(disclose(contributor) != disclose(admin), "Contributor and admin must differ");
     assert(disclose(sender) != disclose(admin), "Sender and admin must differ");
 
-    // Receive the coin into the contract
     receive(disclose(coin));
 
-    // Store the coin in the treasury using writeCoin
     const contractAddress = right<ZswapCoinPublicKey, ContractAddress>(kernel.self());
     treasury.writeCoin(disclose(coin), contractAddress);
 
-    // Increment escrow ID
     last_escrow_id = (last_escrow_id + 1) as Uint<32>;
 
-    // Store escrow metadata
+    const placeholder = disclose(contributor);
+
     const newEscrow = Escrow {
         contributor: disclose(contributor),
         sender: disclose(sender),
         admin: disclose(admin),
-        voter1: disclose(contributor), // placeholder; guarded by voter*_set flags
-        voter2: disclose(contributor),
-        voter3: disclose(contributor),
-        voter1_set: 0,
-        voter2_set: 0,
-        voter3_set: 0,
+        voter1: placeholder,
+        voter2: placeholder,
+        voter3: placeholder,
         vote1: ESCROW_VOTE.none,
         vote2: ESCROW_VOTE.none,
         vote3: ESCROW_VOTE.none,
-        release_votes: 0,
-        refund_votes: 0,
         state: ESCROW_STATE.active,
         amount: disclose(coin.value),
     };
@@ -76,14 +63,12 @@ export circuit create(
     return last_escrow_id;
 }
 
-// Direct happy-path release by sender or admin when work is completed
 export circuit release(id: Uint<32>, caller: ZswapCoinPublicKey): [] {
     const e = escrows.lookup(disclose(id));
     assert(e.state == ESCROW_STATE.active, "Escrow not active");
     const c = disclose(caller);
     assert(c == e.sender || c == e.admin, "Only sender or admin can release");
 
-    // Send funds to contributor
     const recipient = left<ZswapCoinPublicKey, ContractAddress>(e.contributor);
     const sendResult = send(treasury, recipient, e.amount);
     assert(sendResult.sent.value == e.amount, "Failed to send release payment");
@@ -101,14 +86,9 @@ export circuit release(id: Uint<32>, caller: ZswapCoinPublicKey): [] {
         voter1: e.voter1,
         voter2: e.voter2,
         voter3: e.voter3,
-        voter1_set: e.voter1_set,
-        voter2_set: e.voter2_set,
-        voter3_set: e.voter3_set,
         vote1: e.vote1,
         vote2: e.vote2,
         vote3: e.vote3,
-        release_votes: e.release_votes,
-        refund_votes: e.refund_votes,
         state: ESCROW_STATE.released,
         amount: e.amount,
     };
@@ -116,13 +96,11 @@ export circuit release(id: Uint<32>, caller: ZswapCoinPublicKey): [] {
     return [];
 }
 
-// Admin-driven refund without voting
 export circuit refund(id: Uint<32>, caller: ZswapCoinPublicKey): [] {
     const e = escrows.lookup(disclose(id));
     assert(e.state == ESCROW_STATE.active, "Escrow not active");
     assert(disclose(caller) == e.admin, "Only admin can refund directly");
 
-    // Send funds back to sender
     const recipient = left<ZswapCoinPublicKey, ContractAddress>(e.sender);
     const sendResult = send(treasury, recipient, e.amount);
     assert(sendResult.sent.value == e.amount, "Failed to send refund");
@@ -140,14 +118,9 @@ export circuit refund(id: Uint<32>, caller: ZswapCoinPublicKey): [] {
         voter1: e.voter1,
         voter2: e.voter2,
         voter3: e.voter3,
-        voter1_set: e.voter1_set,
-        voter2_set: e.voter2_set,
-        voter3_set: e.voter3_set,
         vote1: e.vote1,
         vote2: e.vote2,
         vote3: e.vote3,
-        release_votes: e.release_votes,
-        refund_votes: e.refund_votes,
         state: ESCROW_STATE.refunded,
         amount: e.amount,
     };
@@ -155,7 +128,6 @@ export circuit refund(id: Uint<32>, caller: ZswapCoinPublicKey): [] {
     return [];
 }
 
-// Record a vote from an independent address (not sender or contributor)
 export circuit vote(id: Uint<32>, voter: ZswapCoinPublicKey, vote_choice: ESCROW_VOTE): [] {
     const e = escrows.lookup(disclose(id));
     assert(e.state == ESCROW_STATE.active, "Escrow not active");
@@ -165,167 +137,51 @@ export circuit vote(id: Uint<32>, voter: ZswapCoinPublicKey, vote_choice: ESCROW
     assert(v != e.contributor && v != e.sender, "Voter must differ from sender and contributor");
     assert(choice != ESCROW_VOTE.none, "Vote must be release or refund");
 
-    // Existing voter slots
-    if (e.voter1_set == 1 && e.voter1 == v) {
-        assert(e.vote1 == ESCROW_VOTE.none, "Voter already voted");
-        const updated = Escrow {
-            contributor: e.contributor,
-            sender: e.sender,
-            admin: e.admin,
-            voter1: e.voter1,
-            voter2: e.voter2,
-            voter3: e.voter3,
-            voter1_set: e.voter1_set,
-            voter2_set: e.voter2_set,
-            voter3_set: e.voter3_set,
-            vote1: choice,
-            vote2: e.vote2,
-            vote3: e.vote3,
-            release_votes: choice == ESCROW_VOTE.release ? (e.release_votes + 1) as Uint<8> : e.release_votes,
-            refund_votes: choice == ESCROW_VOTE.refund ? (e.refund_votes + 1) as Uint<8> : e.refund_votes,
-            state: e.state,
-            amount: e.amount,
-        };
-        escrows.insert(disclose(id), updated);
-        return [];
-    }
+    // Check duplicates and find slot
+    assert(!(e.voter1 == v && e.vote1 != ESCROW_VOTE.none), "Voter already voted");
+    assert(!(e.voter2 == v && e.vote2 != ESCROW_VOTE.none), "Voter already voted");
+    assert(!(e.voter3 == v && e.vote3 != ESCROW_VOTE.none), "Voter already voted");
 
-    if (e.voter2_set == 1 && e.voter2 == v) {
-        assert(e.vote2 == ESCROW_VOTE.none, "Voter already voted");
-        const updated = Escrow {
-            contributor: e.contributor,
-            sender: e.sender,
-            admin: e.admin,
-            voter1: e.voter1,
-            voter2: e.voter2,
-            voter3: e.voter3,
-            voter1_set: e.voter1_set,
-            voter2_set: e.voter2_set,
-            voter3_set: e.voter3_set,
-            vote1: e.vote1,
-            vote2: choice,
-            vote3: e.vote3,
-            release_votes: choice == ESCROW_VOTE.release ? (e.release_votes + 1) as Uint<8> : e.release_votes,
-            refund_votes: choice == ESCROW_VOTE.refund ? (e.refund_votes + 1) as Uint<8> : e.refund_votes,
-            state: e.state,
-            amount: e.amount,
-        };
-        escrows.insert(disclose(id), updated);
-        return [];
-    }
+    const voteCount = (e.vote1 == ESCROW_VOTE.none ? 0 as Uint<8> : 1 as Uint<8>) +
+                      (e.vote2 == ESCROW_VOTE.none ? 0 as Uint<8> : 1 as Uint<8>) +
+                      (e.vote3 == ESCROW_VOTE.none ? 0 as Uint<8> : 1 as Uint<8>);
+    assert(voteCount < 3, "All vote slots used");
 
-    if (e.voter3_set == 1 && e.voter3 == v) {
-        assert(e.vote3 == ESCROW_VOTE.none, "Voter already voted");
-        const updated = Escrow {
-            contributor: e.contributor,
-            sender: e.sender,
-            admin: e.admin,
-            voter1: e.voter1,
-            voter2: e.voter2,
-            voter3: e.voter3,
-            voter1_set: e.voter1_set,
-            voter2_set: e.voter2_set,
-            voter3_set: e.voter3_set,
-            vote1: e.vote1,
-            vote2: e.vote2,
-            vote3: choice,
-            release_votes: choice == ESCROW_VOTE.release ? (e.release_votes + 1) as Uint<8> : e.release_votes,
-            refund_votes: choice == ESCROW_VOTE.refund ? (e.refund_votes + 1) as Uint<8> : e.refund_votes,
-            state: e.state,
-            amount: e.amount,
-        };
-        escrows.insert(disclose(id), updated);
-        return [];
-    }
+    const vote1 = e.vote1 == ESCROW_VOTE.none ? choice : e.vote1;
+    const vote2 = e.vote1 != ESCROW_VOTE.none && e.vote2 == ESCROW_VOTE.none ? choice : e.vote2;
+    const vote3 = e.vote1 != ESCROW_VOTE.none && e.vote2 != ESCROW_VOTE.none && e.vote3 == ESCROW_VOTE.none ? choice : e.vote3;
 
-    // Assign to first free slot
-    if (e.voter1_set == 0) {
-        const updated = Escrow {
-            contributor: e.contributor,
-            sender: e.sender,
-            admin: e.admin,
-            voter1: v,
-            voter2: e.voter2,
-            voter3: e.voter3,
-            voter1_set: 1,
-            voter2_set: e.voter2_set,
-            voter3_set: e.voter3_set,
-            vote1: choice,
-            vote2: e.vote2,
-            vote3: e.vote3,
-            release_votes: choice == ESCROW_VOTE.release ? (e.release_votes + 1) as Uint<8> : e.release_votes,
-            refund_votes: choice == ESCROW_VOTE.refund ? (e.refund_votes + 1) as Uint<8> : e.refund_votes,
-            state: e.state,
-            amount: e.amount,
-        };
-        escrows.insert(disclose(id), updated);
-        return [];
-    }
+    const voter1 = e.vote1 == ESCROW_VOTE.none ? v : e.voter1;
+    const voter2 = e.vote1 != ESCROW_VOTE.none && e.vote2 == ESCROW_VOTE.none ? v : e.voter2;
+    const voter3 = e.vote1 != ESCROW_VOTE.none && e.vote2 != ESCROW_VOTE.none && e.vote3 == ESCROW_VOTE.none ? v : e.voter3;
 
-    if (e.voter2_set == 0) {
-        const updated = Escrow {
-            contributor: e.contributor,
-            sender: e.sender,
-            admin: e.admin,
-            voter1: e.voter1,
-            voter2: v,
-            voter3: e.voter3,
-            voter1_set: e.voter1_set,
-            voter2_set: 1,
-            voter3_set: e.voter3_set,
-            vote1: e.vote1,
-            vote2: choice,
-            vote3: e.vote3,
-            release_votes: choice == ESCROW_VOTE.release ? (e.release_votes + 1) as Uint<8> : e.release_votes,
-            refund_votes: choice == ESCROW_VOTE.refund ? (e.refund_votes + 1) as Uint<8> : e.refund_votes,
-            state: e.state,
-            amount: e.amount,
-        };
-        escrows.insert(disclose(id), updated);
-        return [];
-    }
+    const releaseVotesTotal = ((vote1 == ESCROW_VOTE.release ? 1 as Uint<8> : 0 as Uint<8>) +
+                               (vote2 == ESCROW_VOTE.release ? 1 as Uint<8> : 0 as Uint<8>) +
+                               (vote3 == ESCROW_VOTE.release ? 1 as Uint<8> : 0 as Uint<8>)) as Uint<8>;
+    const refundVotesTotal = ((vote1 == ESCROW_VOTE.refund ? 1 as Uint<8> : 0 as Uint<8>) +
+                              (vote2 == ESCROW_VOTE.refund ? 1 as Uint<8> : 0 as Uint<8>) +
+                              (vote3 == ESCROW_VOTE.refund ? 1 as Uint<8> : 0 as Uint<8>)) as Uint<8>;
 
-    if (e.voter3_set == 0) {
-        const updated = Escrow {
-            contributor: e.contributor,
-            sender: e.sender,
-            admin: e.admin,
-            voter1: e.voter1,
-            voter2: e.voter2,
-            voter3: v,
-            voter1_set: e.voter1_set,
-            voter2_set: e.voter2_set,
-            voter3_set: 1,
-            vote1: e.vote1,
-            vote2: e.vote2,
-            vote3: choice,
-            release_votes: choice == ESCROW_VOTE.release ? (e.release_votes + 1) as Uint<8> : e.release_votes,
-            refund_votes: choice == ESCROW_VOTE.refund ? (e.refund_votes + 1) as Uint<8> : e.refund_votes,
-            state: e.state,
-            amount: e.amount,
-        };
-        escrows.insert(disclose(id), updated);
-        return [];
-    }
+    const updated = Escrow {
+        contributor: e.contributor,
+        sender: e.sender,
+        admin: e.admin,
+        voter1: voter1,
+        voter2: voter2,
+        voter3: voter3,
+        vote1: vote1,
+        vote2: vote2,
+        vote3: vote3,
+        state: e.state,
+        amount: e.amount,
+    };
+    escrows.insert(disclose(id), updated);
 
-    assert(false, "All vote slots used");
-}
-
-// Admin resolves dispute based on majority vote (2 of 3) and executes payment
-export circuit dispute(id: Uint<32>, admin: ZswapCoinPublicKey): [] {
-    const e = escrows.lookup(disclose(id));
-    assert(e.state == ESCROW_STATE.active, "Escrow not active");
-    assert(disclose(admin) == e.admin, "Only admin can dispute");
-
-    if (e.release_votes >= 2) {
+    if (releaseVotesTotal >= 2) {
         release(disclose(id), e.admin);
-        return [];
-    }
-
-    if (e.refund_votes >= 2) {
+    } else if (refundVotesTotal >= 2) {
         refund(disclose(id), e.admin);
-        return [];
     }
 
-    assert(false, "No majority to resolve dispute");
+    return [];
 }
