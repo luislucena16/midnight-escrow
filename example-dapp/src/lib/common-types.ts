@@ -5,7 +5,10 @@ import type { DAppConnectorWalletAPI, ServiceUriConfig } from "@midnight-ntwrk/d
 export interface WalletAndProvider{
     readonly wallet: DAppConnectorWalletAPI,
     readonly uris: ServiceUriConfig,
-    readonly providers: EscrowContractProviders
+    readonly providers: EscrowContractProviders,
+    readonly walletAddress: string,
+    readonly coinPublicKey: string,
+    readonly encryptionPublicKey: string
 }
 
 export interface WalletAPI {

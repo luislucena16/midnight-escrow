@@ -34,10 +34,7 @@ import {
 } from "@midnight-ntwrk/ledger";
 import { Transaction as ZswapTransaction } from "@midnight-ntwrk/zswap";
 import semver from "semver";
-import {
-  getLedgerNetworkId,
-  getZswapNetworkId,
-} from "@midnight-ntwrk/midnight-js-network-id";
+import { getLedgerNetworkId, getZswapNetworkId } from "@midnight-ntwrk/midnight-js-network-id";
 import {
   EscrowAPI,
   type EscrowContractProviders,
@@ -46,12 +43,20 @@ import {
 } from "@midnight-escrow/sdk";
 import type { WalletAndProvider } from "./common-types";
 import type { Logger } from "pino";
+import {
+  getConnectNetwork,
+  getConfiguration,
+  getWalletKeys,
+  hasConnect,
+  hasIsEnabled,
+} from "./wallet-helpers";
 
 const connectWallet = async (): Promise<{
   wallet: DAppConnectorWalletAPI;
   uris: ServiceUriConfig;
 }> => {
-  const COMPATIBLE_CONNECTOR_API_VERSION = "1.x";
+  const COMPATIBLE_CONNECTOR_API_VERSION = "4.x";
+  const connectNetwork = getConnectNetwork();
   return firstValueFrom(
     fnPipe(
       interval(100),
@@ -100,13 +105,7 @@ const connectWallet = async (): Promise<{
             );
           }),
       }),
-      concatMap(async (connectorAPI) => {
-        const isEnabled = await connectorAPI.isEnabled();
-
-        console.info(isEnabled, "Wallet connector API enabled status");
-
-        return connectorAPI;
-      }),
+      concatMap(async (connectorAPI) => connectorAPI),
       timeout({
         first: 5_000,
         with: () =>
@@ -118,27 +117,33 @@ const connectWallet = async (): Promise<{
             );
           }),
       }),
-      concatMap(async (connectorAPI) => ({
-        walletConnectorAPI: await connectorAPI.enable(),
-        connectorAPI,
-      })),
-      catchError((error, apis) =>
-        error
-          ? throwError(() => {
-              console.error("Unable to enable connector API");
-              return new Error("Application is not authorized");
-            })
-          : apis
-      ),
-      concatMap(async ({ walletConnectorAPI, connectorAPI }) => {
-        const uris = await connectorAPI.serviceUriConfig();
+      concatMap(async (connectorAPI) => {
+        if (hasConnect(connectorAPI)) {
+          const connected = await connectorAPI.connect(connectNetwork);
+          const uris = await getConfiguration(connected);
+          console.info(
+            "Connected to wallet connector API and retrieved service configuration"
+          );
+          return { wallet: connected as DAppConnectorWalletAPI, uris };
+        }
 
+        const walletConnectorAPI = await connectorAPI.enable();
+        const uris = await connectorAPI.serviceUriConfig();
         console.info(
           "Connected to wallet connector API and retrieved service configuration"
         );
-
         return { wallet: walletConnectorAPI, uris };
-      })
+      }),
+      catchError((error, apis) =>
+        error
+          ? throwError(() => {
+              console.error("Unable to enable connector API", error);
+              return error instanceof Error
+                ? error
+                : new Error("Unable to enable connector API");
+            })
+          : apis
+      )
     )
   );
 };
@@ -146,7 +151,8 @@ const connectWallet = async (): Promise<{
 export const initialWalletAndProviders =
   async (): Promise<WalletAndProvider> => {
     const { wallet, uris } = await connectWallet();
-    const walletState = await wallet.state();
+    const walletState = await getWalletKeys(wallet);
+    const walletAddress = walletState.address;
 
     const providers = {
       privateStateProvider: levelPrivateStateProvider({
@@ -195,7 +201,14 @@ export const initialWalletAndProviders =
       },
     };
 
-    return { wallet, uris, providers };
+    return {
+      wallet,
+      uris,
+      providers,
+      walletAddress,
+      coinPublicKey: walletState.coinPublicKey,
+      encryptionPublicKey: walletState.encryptionPublicKey,
+    };
   };
 
 export const resolve = async (

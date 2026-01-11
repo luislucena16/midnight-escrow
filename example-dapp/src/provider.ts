@@ -25,23 +25,30 @@ import { indexerPublicDataProvider } from "@midnight-ntwrk/midnight-js-indexer-p
 import { EscrowCircuitKeys, EscrowContractProviders } from "@midnight-escrow/sdk";
 import { BalancedTransaction, createBalancedTx, UnbalancedTransaction } from "@midnight-ntwrk/midnight-js-types";
 import { CoinInfo } from "@midnight-ntwrk/compact-runtime";
-import { getLedgerNetworkId, getZswapNetworkId, setNetworkId, NetworkId } from "@midnight-ntwrk/midnight-js-network-id";
+import {
+  getLedgerNetworkId,
+  getZswapNetworkId,
+  setNetworkId,
+  NetworkId,
+} from "@midnight-ntwrk/midnight-js-network-id";
 import { Transaction, type TransactionId } from "@midnight-ntwrk/ledger";
 import { Transaction as ZswapTransaction } from "@midnight-ntwrk/zswap";
 import { logger } from "./logger";
+import type { WalletAndProvider } from "./lib/common-types";
+import {
+  getConnectNetwork,
+  getConfiguration,
+  getWalletKeys,
+  hasConnect,
+} from "./lib/wallet-helpers";
 
-
-export interface WalletAndProvider{
-    readonly wallet: DAppConnectorWalletAPI,
-    readonly uris: ServiceUriConfig,
-    readonly providers: EscrowContractProviders
-}
+const connectNetwork = getConnectNetwork();
 
 export const connectWallet = async (): Promise<{
   wallet: DAppConnectorWalletAPI;
   uris: ServiceUriConfig;
 }> => {
-  const COMPATIBLE_CONNECTOR_API_VERSION = "1.x";
+  const COMPATIBLE_CONNECTOR_API_VERSION = "4.x";
   return firstValueFrom(
     fnPipe(
       interval(100),
@@ -90,13 +97,7 @@ export const connectWallet = async (): Promise<{
             );
           }),
       }),
-      concatMap(async (connectorAPI) => {
-        const isEnabled = await connectorAPI.isEnabled();
-
-        console.info(isEnabled, "Wallet connector API enabled status");
-
-        return connectorAPI;
-      }),
+      concatMap(async (connectorAPI) => connectorAPI),
       timeout({
         first: 5_000,
         with: () =>
@@ -108,38 +109,51 @@ export const connectWallet = async (): Promise<{
             );
           }),
       }),
-      concatMap(async (connectorAPI) => ({
-        walletConnectorAPI: await connectorAPI.enable(),
-        connectorAPI,
-      })),
-      catchError((error, apis) =>
-        error
-          ? throwError(() => {
-              console.error("Unable to enable connector API");
-              return new Error("Application is not authorized");
-            })
-          : apis
-      ),
-      concatMap(async ({ walletConnectorAPI, connectorAPI }) => {
-        const uris = await connectorAPI.serviceUriConfig();
+      concatMap(async (connectorAPI) => {
+        if (hasConnect(connectorAPI)) {
+          const connected = await connectorAPI.connect(connectNetwork);
+          const uris = await getConfiguration(connected);
+          console.info(
+            "Connected to wallet connector API and retrieved service configuration"
+          );
+          return { wallet: connected as DAppConnectorWalletAPI, uris };
+        }
 
+        const walletConnectorAPI = await connectorAPI.enable();
+        const uris = await connectorAPI.serviceUriConfig();
         console.info(
           "Connected to wallet connector API and retrieved service configuration"
         );
-
         return { wallet: walletConnectorAPI, uris };
-      })
+      }),
+      catchError((error, apis) =>
+        error
+          ? throwError(() => {
+              console.error("Unable to enable connector API", error);
+              return error instanceof Error
+                ? error
+                : new Error("Unable to enable connector API");
+            })
+          : apis
+      )
     )
   );
 };
 
 export const initialWalletAndProviders =
   async (): Promise<WalletAndProvider> => {
-    // Ensure indexer prepends TestNet network byte (02) instead of default 00
-    setNetworkId(NetworkId.TestNet);
+    // Wallet uses v4 networks (mainnet/preprod/preview/undeployed); SDK still maps preprod/preview to TestNet.
+    const ledgerNetwork =
+      connectNetwork === "mainnet"
+        ? NetworkId.MainNet
+        : connectNetwork === "undeployed"
+          ? NetworkId.Undeployed
+          : NetworkId.TestNet;
+    setNetworkId(ledgerNetwork);
 
     const { wallet, uris } = await connectWallet();
-    const walletState = await wallet.state();
+    const walletState = await getWalletKeys(wallet);
+    const walletAddress = walletState.address;
 
     // Normalize contract addresses to 34-byte (68 hex) unprefixed form; indexer client will prepend network id.
     const normalizeContractAddress = (contractAddress: string) => {
@@ -168,7 +182,7 @@ export const initialWalletAndProviders =
       proofProvider: httpClientProofProvider(uris.proverServerUri),
       publicDataProvider: {
         ...rawPublicDataProvider,
-        contractStateObservable(contractAddress: string, config: any) {
+        contractStateObservable(contractAddress: string, config: unknown) {
           const addr = normalizeContractAddress(contractAddress);
           return rawPublicDataProvider.contractStateObservable(addr, config);
         },
@@ -211,5 +225,12 @@ export const initialWalletAndProviders =
       },
     };
 
-    return { wallet, uris, providers };
+    return {
+      wallet,
+      uris,
+      providers,
+      walletAddress,
+      coinPublicKey: walletState.coinPublicKey,
+      encryptionPublicKey: walletState.encryptionPublicKey,
+    };
   };

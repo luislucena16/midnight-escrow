@@ -113,31 +113,36 @@ const MidnightWalletProvider = ({
     dispatch({ type: "CONNECT_START" });
 
     try {
-      const { wallet, uris, providers } = await initialWalletAndProviders();
+      const {
+        wallet,
+        uris,
+        providers,
+        walletAddress,
+        coinPublicKey,
+        encryptionPublicKey,
+      } = await initialWalletAndProviders();
 
       if (!wallet) {
         throw new Error("Failed to initialize wallet");
       }
 
-      const walletStateData = await wallet.state();
-
       dispatch({
         type: "CONNECT_SUCCESS",
         payload: {
-          address: walletStateData.address,
-          coinPublicKey: walletStateData.coinPublicKey,
+          address: walletAddress,
+          coinPublicKey,
           providers,
           walletAPI: {
             wallet,
             uris,
-            coinPublicKey: walletStateData.coinPublicKey,
-            encryptionPublicKey: walletStateData.encryptionPublicKey,
+            coinPublicKey,
+            encryptionPublicKey,
           },
         },
       });
       
       logger?.info("Wallet connected successfully", {
-        address: walletStateData.address,
+        address: walletAddress,
       });
     } catch (error) {
       const errorMessage =

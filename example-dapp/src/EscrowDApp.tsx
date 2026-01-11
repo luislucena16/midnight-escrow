@@ -16,6 +16,9 @@ const bytesToHex = (bytes: Uint8Array) =>
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 
+const getErrorMessage = (err: unknown) =>
+  err instanceof Error ? err.message : String(err);
+
 const normalizeContributor = (value: string): string => {
   const trimmed = value.trim();
 
@@ -80,11 +83,10 @@ export default function EscrowDApp() {
       logger.info("[dapp] Providers ready, joining contract", { contractAddress: CONTRACT_ADDRESS });
       const api = await EscrowAPI.joinEscrowContract(wallet.providers, CONTRACT_ADDRESS, logger);
       logger.info("[dapp] Joined contract", { contractAddress: CONTRACT_ADDRESS });
-      const state = await wallet.wallet.state();
-      setWalletAddress(state.address ?? '');
-      setCoinPublicKey(state.coinPublicKey ?? '');
-      setAdminAddress(state.coinPublicKey ?? '');
-      setVoteAddress(state.coinPublicKey ?? '');
+      setWalletAddress(wallet.walletAddress);
+      setCoinPublicKey(wallet.coinPublicKey);
+      setAdminAddress(wallet.coinPublicKey);
+      setVoteAddress(wallet.coinPublicKey);
       setWallet(wallet);
       setEscrowApi(api);
       setConnected(true);
@@ -133,11 +135,12 @@ export default function EscrowDApp() {
       setContributorAddress('');
       setDustAmount('');
 
-    } catch (err: any) {
-      setError(err.message || 'An unknown error occurred');
+    } catch (err: unknown) {
+      const message = getErrorMessage(err);
+      setError(message || 'An unknown error occurred');
       console.error('Create escrow error:', err);
       logger.error('[dapp] Create escrow failed', {
-        error: err instanceof Error ? err.message : String(err),
+        error: message,
       });
     } finally {
       setLoading(false);
@@ -161,8 +164,9 @@ export default function EscrowDApp() {
       await escrowApi.release(Number(escrowId), caller);
       alert(`Escrow released successfully! Escrow ID: ${escrowId}`);
       setReleaseEscrowId('');
-    } catch (err: any) {
-      setError(err.message || 'Failed to release escrow');
+    } catch (err: unknown) {
+      const message = getErrorMessage(err);
+      setError(message || 'Failed to release escrow');
       console.error('Release escrow error:', err);
     } finally {
       setLoading(false);
@@ -184,8 +188,9 @@ export default function EscrowDApp() {
       await escrowApi.refund(Number(escrowId), admin);
       alert(`Escrow refunded successfully! Escrow ID: ${escrowId}`);
       setRefundEscrowId('');
-    } catch (err: any) {
-      setError(err.message || 'Failed to refund escrow');
+    } catch (err: unknown) {
+      const message = getErrorMessage(err);
+      setError(message || 'Failed to refund escrow');
       console.error('Refund escrow error:', err);
     } finally {
       setLoading(false);
@@ -207,8 +212,9 @@ export default function EscrowDApp() {
       await escrowApi.vote(Number(escrowId), voter, voteChoice);
       alert(`Vote submitted for escrow ${escrowId}`);
       setVoteEscrowId('');
-    } catch (err: any) {
-      setError(err.message || 'Failed to vote');
+    } catch (err: unknown) {
+      const message = getErrorMessage(err);
+      setError(message || 'Failed to vote');
       console.error('Vote escrow error:', err);
     } finally {
       setLoading(false);
